@@ -3,12 +3,15 @@ __pycache__/
 *.py[cod]
 *.pyd
 .pytest_cache/
+.pytest_tmp*/
 .coverage
 htmlcov/
 
 # Virtual environments
 .venv/
 venv/
+# 损坏 venv 的现场保留目录（确认无用后可整目录删除）
+.venv.broken-*/
 
 # Build output
 build/
@@ -25,6 +28,7 @@ dist/
 .idea/
 .agents/
 .codex/
+.workbuddy/
 
 # OS files
 Thumbs.db
