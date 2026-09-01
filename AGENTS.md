@@ -6,7 +6,7 @@ Profile: windows-pyside6
 ## 项目事实
 
 - 产品：面向 Windows 10/11 与小狼毫用户的 Rime 个人词库和配置维护工具。
-- 当前优先级：专注词库、字词快速调节与全拼常用配置；候选窗皮肤与外观开发已再次冻结。保留当前代码和入口，但未经老板明确解冻，不再修复、扩展或重构该功能；待办统一记录在 `docs/SKIN_EDITOR_BACKLOG.md`。即使后续解冻，也只允许通过 `weasel.custom.yaml` 提供经验证的 Qt Widgets 可视化设置，不扩展到 QML 或未经适配的万象内部能力。
+- 当前优先级：专注词库、字词快速调节与全拼常用配置；候选窗皮肤功能已按老板 2026-09-01 决策**彻底移除**（代码、测试与入口均已删除，终态记录在 `docs/SKIN_EDITOR_BACKLOG.md`），不再恢复、不再开发该方向。发布形态已按老板同日决策**摒弃单文件版**，仅保留目录式便携版（`RimeConfig-dir.spec`）。
 - 固定技术栈：Python、PySide6、Qt 6 Widgets、QSS、PyInstaller；未经老板明确决定，不迁移 QML，也不更换主要框架。
 - 主要入口：`src/main.py`；界面在 `src/ui/`，业务服务在 `src/service/`，文件读写在 `src/repo/`，测试在 `tests/`。
 - 用户设置和日志位于 `%LOCALAPPDATA%/RimeConfig`（缺失时按现有代码回退）；受管数据主要是 Rime 目录内的词库、YAML、分组 sidecar 和拼音显示配置，备份位置遵循现有运行模式与用户设置。
@@ -53,7 +53,7 @@ Profile: windows-pyside6
 - 使用由近到远的漏斗：语法/静态检查 → 修改点测试 → 模块回归 → 必要的窗口交互/可访问性检查 → 启动 smoke test → 全套测试与打包。
 - Bug 修复先确认或建立复现，再做最小修复和回归；前一层失败时先解释或修复，不用更大测试掩盖局部失败。
 - 运行可能接触设置、用户数据、备份、部署或外部命令的测试前，必须确认 fixture/monkeypatch 已把路径和调用隔离到临时环境；无法证明隔离时不运行，并如实说明验证方案。
-- 普通改动只运行与风险相称的最低充分验证。Release 一律按 XL：完整测试、两种 PyInstaller 构建、产物启动和关键路径验证缺一不可。
+- 普通改动只运行与风险相称的最低充分验证。Release 一律按 XL：完整测试、目录式 PyInstaller 构建、产物启动和关键路径验证缺一不可。
 - 只报告真正运行过的检查；不得把未运行的测试写成“已通过”。
 
 ## 常用命令
@@ -62,8 +62,7 @@ Profile: windows-pyside6
 - 相关测试：`.\.venv\Scripts\python.exe -m pytest -q <相关测试或 -k 表达式>`
 - 完整测试：`.\.venv\Scripts\python.exe -m pytest -q`
 - 启动：`.\.venv\Scripts\python.exe -m src.main`
-- 单文件打包：`.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean build.spec`
-- 目录式打包：`.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean RimeConfig-dir.spec`
+- 目录式打包（唯一发布形态，已按老板决策摒弃单文件版）：`.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean RimeConfig-dir.spec`
 
 ## 汇报
 

@@ -138,8 +138,6 @@ class NavigationShell(QWidget):
             icon = QStyle.StandardPixmap.SP_ComputerIcon
         elif "输入" in title:
             return self._keyboard_icon()
-        elif "外观" in title:
-            icon = QStyle.StandardPixmap.SP_DesktopIcon
         elif "符号" in title:
             icon = QStyle.StandardPixmap.SP_FileDialogContentsView
         elif "设置" in title:

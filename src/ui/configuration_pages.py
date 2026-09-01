@@ -1,4 +1,4 @@
-"""Focused visual editors for input habits and Weasel candidate appearance."""
+"""Focused visual editors for input habits."""
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
@@ -6,8 +6,6 @@ from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
     QMessageBox, QPushButton, QSizePolicy, QSpinBox, QVBoxLayout, QWidget,
 )
-
-from src.ui.skin_config_widget import SkinConfigWidget
 
 
 class _PatchPage(QWidget):
@@ -381,9 +379,6 @@ class InputHabitsWidget(_PatchPage):
                 "wanxiang_lookup/enable_tone": self._wx_tone_lookup.isChecked(),
             })
         return updates
-
-
-CandidateAppearanceWidget = SkinConfigWidget
 
 
 class LibraryMaintenanceWidget(QWidget):

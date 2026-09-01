@@ -62,7 +62,7 @@ def _prewarm_quick_add_dialog(context: AppContext) -> None:
     dialog.deleteLater()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     logger.info(
-        "快速收藏：启动期皮肤预热 elapsed_ms=%.1f",
+        "快速收藏：启动期弹窗样式预热 elapsed_ms=%.1f",
         (perf_counter() - started) * 1000,
     )
 

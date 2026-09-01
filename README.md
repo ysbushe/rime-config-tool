@@ -166,12 +166,13 @@ RIME 配置小工具最初也是为解决这一痛点而开发。它尝试为个
 
 ## 下载与运行
 
-前往 [GitHub Releases](https://github.com/ysbushe/rime-config-tool/releases/latest) 下载适合自己的 Windows 发布包：
+前往 [GitHub Releases](https://github.com/ysbushe/rime-config-tool/releases/latest) 下载 Windows 发布包：
 
 | 文件 | 适用方式 |
 | --- | --- |
-| `RimeConfig.exe` | 单文件版。无需安装，双击即可运行；支持应用内“检查更新”。 |
-| `RimeConfig-portable.zip` | 目录式便携版。解压后运行其中的 `RimeConfig.exe`。 |
+| `RimeConfig-portable.zip` | 目录式便携版。解压后运行其中的 `RimeConfig.exe`；支持应用内“检查更新”。 |
+
+> 自 v0.10.1 起不再提供单文件版（`RimeConfig.exe` 单文件包）；仍在使用单文件版的用户请下载目录便携版手动迁移一次。
 
 程序面向 Windows 10/11 和小狼毫 Rime 用户。首次启动时会自动尝试寻找 Rime 用户目录；未识别时，可在“设置”页面手动选择。
 
@@ -212,13 +213,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m src.main
 ```
 
-单文件打包：
-
-```powershell
-.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean build.spec
-```
-
-目录式打包：
+目录式打包（唯一发布形态，已摒弃单文件版）：
 
 ```powershell
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean RimeConfig-dir.spec
