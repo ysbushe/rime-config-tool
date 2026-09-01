@@ -20,7 +20,7 @@
 
 ### P2 — 工程治理
 
-2. **~~git 工作树不干净~~（已处理）**：v0.10.1 发布后 3 个 `docs/images/*.png` 处于删除未提交状态。→ 已随本次本地提交落地（独立提交 `3bf12c5`，可单独 revert）；同时发现 README 图片引用整体失效，见「新增发现」一节。
+2. **~~git 工作树不干净~~（已处理）**：v0.10.1 发布后 3 个 `docs/images/*.png` 处于删除未提交状态。→ 已随本地提交 `3bf12c5` 落地（可单独 revert）；后经核对：02/03 内容仍有效，已通过 `a17f9c3` 恢复并修正所有 README 引用；07 含已删除的皮肤选择模块，未恢复，对应 README 引用行已删除。详见「新增发现：README 图片引用全部失效」及 commit `a17f9c3`。
 3. **无静态检查**：无 ruff/flake8/mypy 配置；CI（`.github/workflows/ci.yml`）仅 install + pytest。→ 建议引入 ruff 最简配置入 CI；CI 增加目录式 PyInstaller 构建 + 启动冒烟（只验证可构建可启动，不发布）。
 4. **依赖锁定不一致**：仅 `pypinyin==0.55.0` 锁死，PySide6/pyyaml/keyboard/pywin32/pytest/pyinstaller 均为下限。→ 建议发布构建使用锁定清单（pip-tools 或手写 `requirements-lock.txt`）。
 5. **UPX 杀软误报面**：`RimeConfig-dir.spec` `upx=True`；`keyboard` 全局钩子库同属杀软敏感面（已有 AHK 降级后端）。→ 发布前在常用杀软环境实测；误报严重则关 UPX。
@@ -136,7 +136,7 @@ sitecustomize.py:812: SystemExit: 1
 - **建议老板在自己的终端执行**：`git fetch origin && git fsck`；仍缺则从 GitHub 重新 clone，再把当前工作树改动复制过去提交。
 - 排查期间未再对 git 做任何写操作，避免二次损坏。
 
-**已恢复（2026-09-01 下午）**：本回合复查时 `git fsck --no-dangling` 与 `git status` 均正常返回，无对象缺失报错，仓库无需从远端重建即可读写。当日全部改动已落地为 4 笔本地提交（未推送 `origin/main`，按老板要求待下次版本更新时一并上传）：
+**已恢复（2026-09-01 下午）**：本回合复查时 `git fsck --no-dangling` 与 `git status` 均正常返回，无对象缺失报错，仓库无需从远端重建即可读写。当日全部改动已落地为 6 笔本地提交（未推送 `origin/main`，按老板要求待下次版本更新时一并上传）：
 
 | 提交 | 内容 |
 | --- | --- |
@@ -144,10 +144,12 @@ sitecustomize.py:812: SystemExit: 1
 | `827e86f` | refactor：移除候选窗皮肤功能 + 摒弃单文件版（11 文件，净删 1970 行） |
 | `3bf12c5` | docs：删除 3 个失效截图（如需恢复：`git revert 3bf12c5`） |
 | `a90c2cd` | docs：新增本报告 |
+| `132177d` | docs：补充复查结论 |
+| `a17f9c3` | docs：修正 README 图片引用（11 处），恢复 02/03 两张截图 |
 
 事后看，HEAD 对象缺失很可能是当时执行的 `git stash` 操作在写入过程中被打断所致；本次未再使用 stash。
 
-## 新增发现：README 图片引用全部失效（P2）
+## 新增发现：README 图片引用全部失效（P2，已修复）
 
 `README.md` 中 11 处图片引用均指向 `image/`（单数），而实际目录为 `docs/images/`（复数），且多数文件名与现存截图不符，例如：
 
@@ -160,7 +162,9 @@ sitecustomize.py:812: SystemExit: 1
 | `image/06a.png` ~ `image/06d.png` | `docs/images/06a-duplicate-text-browser.png` 等 |
 | `image/09a.png` / `image/09b.png` | `docs/images/09a-theme-dark.png` / `09b-theme-ink.png` |
 
-即 **README 截图在 GitHub 上一张都显示不出来**（相对路径解析为 `docs/image/...`，该目录不存在）。建议下个版本统一修正为 `docs/images/` 下真实存在的文件名，并核对每张图与上下文功能描述是否对应。此问题独立于 3 个失效截图的删除。
+**修复（提交 `a17f9c3`）**：11 处引用全部修正为 `docs/images/` 下真实存在的文件名；同时从 git 历史恢复 `02-library-groups-and-batch.png` 与 `03-quick-capture.png` 两张图（核对内容与描述匹配）。`07-backup-and-restore.png` 内容是 v0.6.2 设置页全景、含已删除的"行为 → 皮肤选择"模块，恢复会误导用户，因此仍不恢复，对应 README 引用行同步删除（段落文字保留）。
+
+**遗留观察**：恢复的 02/03 截图是 v0.6.2 版本，与当前 v0.10.1 UI 在细节上可能略有差异（功能描述层面仍准确）。后续如需精确匹配当前版本，可在下版本制作新截图替换。
 
 ## pwsh 弹窗修复结果
 
