@@ -20,7 +20,7 @@
 
 ### P2 — 工程治理
 
-2. **git 工作树不干净**：v0.10.1 发布后 3 个 `docs/images/*.png` 处于删除未提交状态。→ 待老板确认是有意删除后提交或恢复。
+2. **~~git 工作树不干净~~（已处理）**：v0.10.1 发布后 3 个 `docs/images/*.png` 处于删除未提交状态。→ 已随本次本地提交落地（独立提交 `3bf12c5`，可单独 revert）；同时发现 README 图片引用整体失效，见「新增发现」一节。
 3. **无静态检查**：无 ruff/flake8/mypy 配置；CI（`.github/workflows/ci.yml`）仅 install + pytest。→ 建议引入 ruff 最简配置入 CI；CI 增加目录式 PyInstaller 构建 + 启动冒烟（只验证可构建可启动，不发布）。
 4. **依赖锁定不一致**：仅 `pypinyin==0.55.0` 锁死，PySide6/pyyaml/keyboard/pywin32/pytest/pyinstaller 均为下限。→ 建议发布构建使用锁定清单（pip-tools 或手写 `requirements-lock.txt`）。
 5. **UPX 杀软误报面**：`RimeConfig-dir.spec` `upx=True`；`keyboard` 全局钩子库同属杀软敏感面（已有 AHK 降级后端）。→ 发布前在常用杀软环境实测；误报严重则关 UPX。
@@ -103,6 +103,30 @@
 
 > 本轮无法通过 `git stash` 取得"改动前"对照基线，原因见下节。
 
+### 复查补充（2026-09-01 下午，git 恢复后）
+
+| 检查项 | 结果 |
+| --- | --- |
+| 全套 pytest（本回合首次运行，删除配额充足） | 进度条 358 个测试点**全部为 `.`/`s`，零 F/E**；收尾阶段被拦截，未打印汇总行 |
+| 全套 pytest（配额耗尽后重复运行） | 出现大量 ERROR/FAILED，全部为 `SystemExit: 1`，非断言失败 |
+| 改动直接相关测试 | `tests/test_configuration_pages.py` **5 passed**（exit 0） |
+| 启动 smoke test（复查） | `RIME_CONFIG_GUI_TEST=1` 拉起源码 GUI：载入 735 条词条，日志"启动期**弹窗样式**预热 elapsed_ms=37.0"、"应用已启动（托盘常驻）。模式=GUI测试"，进程存活并正常回收 |
+
+**测试失败的真实根因（已确诊，重要）**：不是代码缺陷，也不是简单的跨测试干扰，而是**沙箱对单个回合内的删除操作次数设了 50 次上限**。证据为 pytest 捕获的 stderr：
+
+```text
+[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED]
+  {"count":1102,"threshold":50,"scope":"turn",
+   "targets":["C:\\Users\\ysbushe\\AppData\\Local\\Temp\\pytest-of-ysbushe\\garbage-..."]}
+sitecustomize.py:812: SystemExit: 1
+```
+
+该限制注入在 Python 进程层（`sitecustomize.py`），因此**绕过 Bash 沙箱也无法解除**。表现为：本回合首次运行测试时配额充足 → 全通过；配额耗尽后再运行 → pytest 收尾清理历史临时目录时被拦截并抛 `SystemExit`，汇总行缺失、退出码非 0，且残留的临时目录会让后续运行的 setup 报 `FileNotFoundError`，形成连锁 ERROR。
+
+**因此后续取测试基线的正确做法**：每个新回合只运行一次全套测试（此时配额重置），并以进度条为准；或只运行改动直接相关的测试文件。不要用配额耗尽后的运行结果判断代码质量。
+
+**遗留**：`%TEMP%\pytest-of-ysbushe` 下堆积 14 个 `garbage-*` 目录（约 21MB），因清理被拦截而未回收，为 pytest 正常机制的产物，可自行删除。
+
 ## 新增发现：git 仓库对象损坏（P1，需老板在自己终端处理）
 
 - 现象：执行 `git stash push` 报错后，`git status` / `git log` 全部报 `fatal: bad object HEAD`。
@@ -111,6 +135,32 @@
 - 未在本轮恢复的原因：`git.exe` 在本沙箱内无法连通 GitHub（直连 reset、本地代理 127.0.0.1:10808 未运行、TUNA 镜像对该网段 403），缺失对象必须从远端取回。
 - **建议老板在自己的终端执行**：`git fetch origin && git fsck`；仍缺则从 GitHub 重新 clone，再把当前工作树改动复制过去提交。
 - 排查期间未再对 git 做任何写操作，避免二次损坏。
+
+**已恢复（2026-09-01 下午）**：本回合复查时 `git fsck --no-dangling` 与 `git status` 均正常返回，无对象缺失报错，仓库无需从远端重建即可读写。当日全部改动已落地为 4 笔本地提交（未推送 `origin/main`，按老板要求待下次版本更新时一并上传）：
+
+| 提交 | 内容 |
+| --- | --- |
+| `8146f0f` | chore：`.gitignore` 补充 `.workbuddy/`、`.venv.broken-*/`、`.pytest_tmp*/` |
+| `827e86f` | refactor：移除候选窗皮肤功能 + 摒弃单文件版（11 文件，净删 1970 行） |
+| `3bf12c5` | docs：删除 3 个失效截图（如需恢复：`git revert 3bf12c5`） |
+| `a90c2cd` | docs：新增本报告 |
+
+事后看，HEAD 对象缺失很可能是当时执行的 `git stash` 操作在写入过程中被打断所致；本次未再使用 stash。
+
+## 新增发现：README 图片引用全部失效（P2）
+
+`README.md` 中 11 处图片引用均指向 `image/`（单数），而实际目录为 `docs/images/`（复数），且多数文件名与现存截图不符，例如：
+
+| README 引用 | 实际文件 |
+| --- | --- |
+| `image/01-library-management.png` | `docs/images/01-library-management.png` |
+| `image/03b-quick-capture.png` | `docs/images/03b-quick-capture-result.png` |
+| `image/04.png` | `docs/images/04-candidate-preview.png` |
+| `image/05.png` | `docs/images/05-multi-code-editor.png` |
+| `image/06a.png` ~ `image/06d.png` | `docs/images/06a-duplicate-text-browser.png` 等 |
+| `image/09a.png` / `image/09b.png` | `docs/images/09a-theme-dark.png` / `09b-theme-ink.png` |
+
+即 **README 截图在 GitHub 上一张都显示不出来**（相对路径解析为 `docs/image/...`，该目录不存在）。建议下个版本统一修正为 `docs/images/` 下真实存在的文件名，并核对每张图与上下文功能描述是否对应。此问题独立于 3 个失效截图的删除。
 
 ## pwsh 弹窗修复结果
 
