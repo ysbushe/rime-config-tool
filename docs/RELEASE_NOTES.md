@@ -1,5 +1,30 @@
 # 发布记录
 
+## v0.11.0 - 2026-09-01
+
+### 候选窗皮肤功能移除（决策）
+
+- 按 2026-09-01 决策，彻底移除候选窗皮肤相关功能：删除 `src/ui/skin_config_widget.py`、`src/service/weasel_skin_service.py`、`tests/test_weasel_skin_service.py`，清理 `configuration_pages.py`、`navigation_shell.py`、`test_configuration_pages.py` 中的全部引用与 5 个相关测试；`docs/SKIN_EDITOR_BACKLOG.md` 标记为已移除（终态）。
+- 应用自身的浅色 / 深色 / 水墨界面主题与候选窗皮肤无关，予以保留。
+
+### 发布形态调整（决策）
+
+- 摒弃单文件版发布形态，仅保留目录式便携版（`RimeConfig-dir.spec`）：删除 `build.spec`，更新 `README.md` 下载表与打包命令，注明单文件版用户需手动迁移至目录便携版；`AGENTS.md` 同步决策。
+- `update_service` 的单文件更新通道代码保留作历史兼容（既有单文件安装检测到无对应资产时自然停在当前版本）。
+
+### 文档与工程维护
+
+- 修复 `README.md` 中 11 处图片引用（原指向不存在的 `image/` 目录，统一改为 `docs/images/` 下真实文件名）；从历史版本恢复 `02-library-groups-and-batch.png` 与 `03-quick-capture.png` 两张截图；`07-backup-and-restore.png` 因内容含已删除的“行为 → 皮肤选择”模块，未恢复，对应引用行删除。
+- 重建损坏的本地虚拟环境（原 `.venv` 因 pip 与 pygments 损坏无法运行），释放约 685MB 现场保留目录；新环境以受管 Python 3.13 重装 `requirements-dev.txt`（pytest 9.1.1 / PySide6 6.11.2）。
+- 全项目审查（`docs/PROJECT_REVIEW_2026-09-01.md`）记录问题清单、资源占用专项与路线图建议，作为优化总清单。
+
+### 验证
+
+- 源码 GUI 以测试模式启动正常，载入 735 条词条，进程稳定可回收；本次改动相关测试 `tests/test_configuration_pages.py` 5 passed。
+- 发布资产 SHA-256 待构建后补录（沿用与 v0.10.1 相同的目录式构建与隔离更新验证流程）。
+
+> 本版本全部改动已在本地以 8 笔提交就绪，未推送远端，待本次版本发布时一并上传。
+
 ## v0.10.1 - 2026-08-13
 
 ### 程序自动更新修复
