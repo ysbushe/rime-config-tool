@@ -16,6 +16,7 @@ import yaml
 from src.config.field_map import FieldMap
 from src.utils.encoding import read_text_utf8, write_text_utf8
 from src.utils.logger import get_logger
+from src.service.file_transaction import FileRevision, FileTransactionConflict, capture_revision
 
 logger = get_logger(__name__)
 
@@ -30,6 +31,7 @@ class SymbolsRepo:
         self._data: Dict[str, Any] = {"symbols": {}}
         self._load_error = ""
         self._cache = cache  # 可选：CacheService，用于跳过未变化文件的重复解析
+        self.loaded_revision = FileRevision.missing()
         self.load()
 
     def reset(self, path: str, cache: object = None) -> None:
@@ -53,10 +55,15 @@ class SymbolsRepo:
             return
         # 路径为空或为目录（如未设置 Rime 目录）→ 安全降级为空数据
         if not self.path.is_file():
+            self.loaded_revision = FileRevision.missing()
             logger.warning("符号表文件不存在或路径无效：%s", self.path)
             self._data = {"symbols": {}}
             return
+        revision = capture_revision(self.path)
         text = read_text_utf8(self.path)
+        if capture_revision(self.path) != revision:
+            raise FileTransactionConflict(f"读取时符号表已变化，请重新载入：{self.path}")
+        self.loaded_revision = revision
         # 同 SchemaRepo：Rime YAML 可能含 TAB，归一化后解析；失败时禁止保存覆盖原文件。
         try:
             data = yaml.safe_load(text.replace("\t", " "))
@@ -88,7 +95,10 @@ class SymbolsRepo:
             self._data, allow_unicode=True, sort_keys=False,
             default_flow_style=False, width=4096,
         )
+        if capture_revision(self.path) != self.loaded_revision:
+            raise FileTransactionConflict(f"文件已被其他程序修改，本次未写入：{self.path}")
         write_text_utf8(self.path, out)
+        self.loaded_revision = capture_revision(self.path)
         if self._cache is not None:
             self._cache.update(self.path)
         logger.info("已写回符号表：%s", self.path)

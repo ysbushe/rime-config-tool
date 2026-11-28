@@ -22,7 +22,7 @@ from typing import Dict, List, Optional
 from src.config.paths import group_sidecar_path, user_config_dir
 from src.utils.encoding import write_text_utf8
 from src.utils.logger import get_logger
-from src.service.file_transaction import FileChange, TransactionalFileWriter, capture_revision
+from src.service.file_transaction import FileChange, FileRevision, TransactionalFileWriter, capture_revision
 
 logger = get_logger(__name__)
 
@@ -94,6 +94,7 @@ class GroupService:
             else Path("custom_phrase.txt.groups.json")
         self._state = GroupState()
         self._cache = _GroupCache()
+        self.loaded_revision = FileRevision.missing()
         self.load()
 
     def reset(self, rime_dir: str, phrase_filename: str = "custom_phrase.txt") -> None:
@@ -110,6 +111,7 @@ class GroupService:
     # ------------------------------------------------------------------ #
     def load(self, force: bool = False) -> None:
         if not self._path.exists():
+            self.loaded_revision = FileRevision.missing()
             self._state = GroupState()
             return
         # ini 签名缓存：文件未变化且已载入过 → 跳过重解析（减少卡顿）
@@ -121,7 +123,11 @@ class GroupService:
             logger.info("分组 sidecar 未变化，跳过解析（缓存命中）：%s", self._path)
             return
         try:
+            revision = capture_revision(self._path)
             raw = json.loads(self._path.read_text(encoding="utf-8"))
+            if capture_revision(self._path) != revision:
+                raise RuntimeError(f"读取时分组文件已变化，请重新载入：{self._path}")
+            self.loaded_revision = revision
             self._state.groups = list(raw.get("groups", []))
             self._state.membership = dict(raw.get("membership", {}))
             self._cache.update(self._path)
@@ -157,6 +163,7 @@ class GroupService:
 
     def mark_saved(self) -> None:
         if self._enabled:
+            self.loaded_revision = capture_revision(self._path)
             self._cache.update(self._path)
 
     def restore_compatible_sidecar(

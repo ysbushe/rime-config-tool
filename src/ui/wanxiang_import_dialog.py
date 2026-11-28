@@ -514,14 +514,15 @@ class WanxiangImportDialog(QDialog):
                     f" 其中 {result.skipped_different} 条排序值或格式不同，"
                     "已保留万象原有内容。"
                 )
-            self._set_notice(f"导入完成，{self._target_name}已经重新部署并验证成功。", "success")
+            verification = f"导入文件校验完成；{result.deploy_message} 实际输入效果请确认。"
+            self._set_notice(verification, "success")
             self._set_status(message, "success")
             self._technical.appendPlainText(f"\n备份位置：{result.snapshot_dir}")
             self._execute_button.setEnabled(False)
             self.importCompleted.emit(message)
             QMessageBox.information(
                 self, "导入完成",
-                f"{message}\n\n{self._target_name}已经重新部署并验证成功。",
+                f"{message}\n\n{verification}",
             )
         else:
             error = payload

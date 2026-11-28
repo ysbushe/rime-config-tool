@@ -53,7 +53,8 @@ def get_logger(name: str = "rime_config") -> logging.Logger:
 
     if not logger.handlers:
         formatter = logging.Formatter(_DEFAULT_FORMAT, _DEFAULT_DATEFMT)
-        sh = logging.StreamHandler(sys.stdout)
+        # stdout is reserved for worker JSON-lines protocols.
+        sh = logging.StreamHandler(sys.stderr)
         sh.setFormatter(formatter)
         sh.setLevel(logging.INFO)
         logger.addHandler(sh)

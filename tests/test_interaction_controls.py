@@ -94,12 +94,7 @@ def test_settings_group_order(qapp) -> None:
 
     assert sections == {
         "常规": ["行为", "主题", "Rime 文件位置与重新部署", "开机自启"],
-        "词典与文件": [
-            "本工具管理的文件", "其他词库（仅查看）",
-            "当前输入方案", "词库维护",
-        ],
-        "备份与恢复": ["备份与恢复"],
-        "诊断与更新": ["输入诊断（按需运行）", "万象更新", "GitHub 更新"],
+        "更新与诊断": ["万象更新", "GitHub 更新", "输入诊断（按需运行）"],
     }
 
 
@@ -297,8 +292,10 @@ def test_guarded_spin_requires_click_before_wheel(qapp) -> None:
 
 
 def test_backup_policy_requires_explicit_save(qapp) -> None:
+    from src.ui.backup_panel import BackupPanel
+
     settings = _Settings()
-    widget = SettingsWidget(settings, _Autostart(), _Deploy())
+    widget = BackupPanel(settings)
     widget._backup_combo.setCurrentText("3")
     widget._cb_scheduled_backup.setChecked(True)
     widget._backup_interval.setValue(30)
@@ -317,7 +314,9 @@ def test_backup_policy_requires_explicit_save(qapp) -> None:
 
 
 def test_restore_selectors_use_click_guard(qapp) -> None:
-    widget = SettingsWidget(_Settings(), _Autostart(), _Deploy())
+    from src.ui.backup_panel import BackupPanel
+
+    widget = BackupPanel(_Settings())
     assert isinstance(widget._restore_file, ClickActivatedComboBox)
     assert isinstance(widget._restore_version, ClickActivatedComboBox)
 

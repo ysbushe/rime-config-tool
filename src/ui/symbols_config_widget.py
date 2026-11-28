@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 from src.repo.symbols_repo import SymbolsRepo
 from src.service.backup_service import BackupService
 from src.service.deploy_service import DeployService
+from src.service.file_transaction import FileTransactionConflict, capture_revision
 from src.settings import Settings
 from src.ui.delete_confirm_dialog import confirm_delete
 
@@ -50,6 +51,7 @@ class SymbolsConfigWidget(QWidget):
         self._write_guard = write_guard
         self._current_category = ""
         self._dirty = False
+        self._pending_deployment = None
         self._categories_signature: tuple[str, ...] = ()
         self._build_ui()
         self.refresh_categories(force=True)
@@ -253,13 +255,21 @@ class SymbolsConfigWidget(QWidget):
         try:
             if self._write_guard is not None and not self._write_guard():
                 raise RuntimeError("当前输入方案已变化，请等待页面切换后重试")
-            self._backup.backup("symbols_v.yaml")
+            backup = self._backup.backup("symbols_v.yaml")
+            if self._repo.path.is_file() and backup is None:
+                raise RuntimeError("符号表备份失败，已停止保存")
             self._repo.save()
-            self._dirty = False
-            self._btn_save.setEnabled(False)
-            self._status.setText(f"已保存。{self._deploy_message()}")
         except Exception as exc:
             QMessageBox.warning(self, "保存失败", f"写入符号表失败：{exc}")
+            return
+        self._dirty = False
+        self._btn_save.setEnabled(False)
+        try:
+            message = self._deploy_message()
+        except Exception as exc:
+            self._pending_deployment = None
+            message = f"尚未确认应用。无法启动部署：{exc}"
+        self._status.setText(f"已保存。{message}")
 
     def _deploy_message(self) -> str:
         if self._settings is None or self._deploy is None:
@@ -267,14 +277,36 @@ class SymbolsConfigWidget(QWidget):
         if self._settings.sandbox_mode:
             return "沙盒模式，未触发真实部署。"
         if not self._settings.auto_deploy:
-            return "未开启自动部署。"
+            return "尚未应用。未开启自动部署。"
         if self._deploy_request is not None:
-            self._deploy_request()
-            return "已提交后台部署。"
+            self._pending_deployment = (self._repo.path, capture_revision(self._repo.path))
+            if self._deploy_request():
+                return "已提交后台部署，等待结果。"
+            self._pending_deployment = None
+            return "尚未应用，未能提交后台部署。"
         ok, msg = self._deploy.deploy()
-        return "已自动部署。" if ok else f"部署提示：{msg}"
+        return f"已完成自动部署：{msg}" if ok else f"尚未确认应用。部署提示：{msg}"
+
+    def show_deployment_result(self, ok: bool, message: str) -> None:
+        pending = self._pending_deployment
+        if pending is None:
+            return
+        self._pending_deployment = None
+        try:
+            current = (self._repo.path, capture_revision(self._repo.path))
+        except (OSError, FileTransactionConflict):
+            current = None
+        if current != pending:
+            self._status.setText("符号文件已变化，尚未确认当前文件应用。请重新部署。")
+        else:
+            text = message if message.startswith("已保存") else (
+                f"已保存并完成部署：{message}" if ok else f"已保存，尚未确认应用。{message}")
+            if self._dirty:
+                text += " 另有未保存修改。"
+            self._status.setText(text)
 
     def reattach(self, repo: SymbolsRepo, backup: BackupService) -> None:
+        self._pending_deployment = None
         self._repo = repo
         self._backup = backup
         self._current_category = ""

@@ -9,9 +9,45 @@ from __future__ import annotations
 import os
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
+
+# Isolate collection-time loggers/caches as well as fixtures and child workers.
+# Keep this before any src import; per-test monkeypatches cannot protect imports.
+_ISOLATED_USER = Path(tempfile.mkdtemp(prefix="rimeconfig-tests-"))
+for _key, _name in (("LOCALAPPDATA", "Local"), ("APPDATA", "Roaming"),
+                    ("USERPROFILE", "User"), ("HOME", "User")):
+    os.environ[_key] = str(_ISOLATED_USER / _name)
+os.environ["RIME_USER_DIR"] = str(_ISOLATED_USER / "unconfigured-rime")
+os.environ["RIME_CONFIG_USER_ROOT"] = str(_ISOLATED_USER)
+os.environ["RIME_CONFIG_GUI_TEST"] = "1"
+
+
+@pytest.fixture(autouse=True)
+def isolate_external_services(monkeypatch):
+    """No real registry discovery, startup writes or network in this suite.
+
+    Tests of these boundaries install their own explicit mocks afterwards.
+    Real child Python hosts and PowerShell parser checks remain available.
+    """
+    import socket
+    from src.config.rime_path_detector import RimePathDetector
+    from src.service.autostart import Autostart
+
+    monkeypatch.setattr(RimePathDetector, "_detect_from_registry", lambda self: None)
+    monkeypatch.setattr(Autostart, "_startup_approval_state", staticmethod(lambda name: "unknown"))
+    monkeypatch.setattr(Autostart, "_set_startup_approval_enabled", staticmethod(lambda name: False))
+
+    def blocked(*args, **kwargs):
+        raise RuntimeError("Real network/registry action blocked in isolated tests")
+
+    monkeypatch.setattr(socket.socket, "connect", blocked)
+    if sys.platform == "win32":
+        import winreg
+        monkeypatch.setattr(winreg, "CreateKey", blocked)
+        monkeypatch.setattr(winreg, "SetValueEx", blocked)
 
 # 无显示环境：必须在 import PySide6 之前设置
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -89,10 +125,14 @@ def app_context(temp_rime_dir, monkeypatch):
 
     settings_file = temp_rime_dir.parent / "settings.json"
     monkeypatch.setattr("src.settings.settings_path", lambda: settings_file)
+    monkeypatch.setattr("src.app_context.settings_path", lambda: settings_file)
+    monkeypatch.setattr("src.service.deploy_service.DeployService._detect", lambda self: None)
     settings = Settings()
 
     settings.rime_dir = str(temp_rime_dir)
     settings.backup_count = 5
+    settings.hotkey_enabled = False
+    settings.set("wanxiang_auto_check", False)
     context = AppContext.build(settings)
     yield context
     context.shutdown()

@@ -85,7 +85,7 @@ def test_recover_pending_restores_original_after_interrupted_commit(tmp_path):
     backup = journal / "0000.bak"
     backup.write_bytes(b"old")
     staged = tmp_path / ".unused.tmp"
-    staged.write_bytes(b"new")
+    # os.replace consumed the staged file before the simulated interruption.
     (journal / "manifest.json").write_text(json.dumps({
         "version": 1,
         "transaction_id": "tx1",

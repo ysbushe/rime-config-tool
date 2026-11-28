@@ -1,0 +1,12 @@
+colorama==0.4.6
+iniconfig==2.3.0
+keyboard==0.13.5
+packaging==26.3
+pluggy==1.6.0
+Pygments==2.21.0
+pypinyin==0.55.0
+PySide6_Essentials==6.11.2
+pytest==9.1.1
+pywin32==312
+PyYAML==6.0.3
+shiboken6==6.11.2

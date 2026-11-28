@@ -75,3 +75,22 @@ def test_distinct_test_namespaces_can_run_side_by_side(monkeypatch) -> None:
         duplicate.release()
         second.release()
         first.release()
+
+
+@pytest.mark.skipif(not sys.platform.startswith("win"), reason="Windows kernel objects")
+def test_event_driven_wakeup_listener_wakes_and_releases(monkeypatch) -> None:
+    import threading
+
+    monkeypatch.setenv(_NAMESPACE_ENV, f"pytest-listener-{uuid4()}")
+    primary = SingleInstanceGuard()
+    secondary = SingleInstanceGuard()
+    woke = threading.Event()
+    try:
+        assert primary.acquire()
+        primary.start_wakeup_listener(woke.set)
+        assert not secondary.acquire()
+        assert secondary.request_existing_instance()
+        assert woke.wait(1.0)
+    finally:
+        secondary.release()
+        primary.release()

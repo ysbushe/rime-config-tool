@@ -17,7 +17,7 @@ from shutil import copy2
 from dataclasses import dataclass
 from typing import Iterable, List, Optional
 
-from src.config.paths import BACKUP_DIR_NAME, DEFAULT_BACKUP_KEEP
+from src.config.paths import BACKUP_DIR_NAME, DEFAULT_BACKUP_KEEP, documents_dir
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -39,6 +39,7 @@ class BackupService:
         self._auto_cleanup = True
         self._last_removed: list[Path] = []
         self._custom_backup_dir = Path(backup_dir) if backup_dir else None
+        self.location_error = ""
         self._backup_dir = self._custom_backup_dir or self._default_backup_dir()
         self._namespace = self._clean_namespace(namespace)
 
@@ -56,7 +57,8 @@ class BackupService:
 
     @property
     def scoped_backup_dir(self) -> Path:
-        return self._backup_dir / self._namespace if self._namespace else self._backup_dir
+        directory = self.backup_dir
+        return directory / self._namespace if self._namespace else directory
 
     # ------------------------------------------------------------------ #
     @property
@@ -69,10 +71,15 @@ class BackupService:
         if self._custom_backup_dir is None:
             self._backup_dir = self._default_backup_dir()
 
-    def _default_backup_dir(self) -> Path:
+    def _default_backup_dir(self) -> Path | None:
         """Release builds store backups in Documents; source runs keep project-local behavior."""
+        self.location_error = ""
         if getattr(sys, "frozen", False):
-            return Path.home() / "Documents" / "RIME 配置小工具" / "Backups"
+            try:
+                return documents_dir() / "RIME 配置小工具" / "Backups"
+            except OSError as exc:
+                self.location_error = str(exc)
+                return None
         return self._rime_dir / BACKUP_DIR_NAME
 
     @property
@@ -81,10 +88,13 @@ class BackupService:
 
     @property
     def backup_dir(self) -> Path:
+        if self._backup_dir is None:
+            raise OSError(self.location_error or "备份目录不可用，请重新选择。")
         return self._backup_dir
 
     @backup_dir.setter
     def backup_dir(self, value: str) -> None:
+        self.location_error = ""
         self._custom_backup_dir = Path(value) if value else None
         self._backup_dir = self._custom_backup_dir or self._default_backup_dir()
 
@@ -116,6 +126,8 @@ class BackupService:
         if not src.exists():
             logger.info("源文件不存在，跳过备份：%s", src)
             return None
+        if self._custom_backup_dir is not None and not self._custom_backup_dir.is_dir():
+            raise OSError(f"自定义备份目录不可用，未写入；请重新选择：{self._custom_backup_dir}")
 
         # Keep each managed file in its own folder and retain its source name
         # in the backup file, so the backup remains recognizable if copied out.
@@ -133,7 +145,7 @@ class BackupService:
             logger.info("已备份：%s -> %s", src, dest)
         except Exception as exc:
             logger.warning("备份失败：%s", exc)
-            return None
+            raise
         self._last_removed = self._rotate(filename) if self._auto_cleanup else []
         return dest
 
@@ -172,6 +184,8 @@ class BackupService:
     # ------------------------------------------------------------------ #
     def list_backups(self, filename: str) -> List[Path]:
         """返回某文件的所有备份（最新在前），兼容历史命名。"""
+        if self.location_error:
+            return []
         # Nested files cover both the new ``filename_YYYYMMDD_HHMMSS.bak``
         # form and all former timestamp-only names. The flat pattern preserves
         # compatibility with releases that stored backups directly at root.

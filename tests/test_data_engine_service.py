@@ -285,3 +285,38 @@ def test_latest_request_channel_has_bounded_backlog(monkeypatch):
         assert received == [({"value": 19}, None)]
     finally:
         client.close()
+
+
+
+def test_data_engine_client_stops_idle_worker_after_timeout(monkeypatch):
+    import time
+
+    stopped = threading.Event()
+    client = DataEngineClient(timeout_seconds=5, idle_timeout_seconds=0.15)
+    monkeypatch.setattr(client, "_request_locked", lambda op, payload, retry=True: {"ok": True})
+    original_stop = client.stop_worker
+
+    def tracked_stop():
+        original_stop()
+        stopped.set()
+
+    monkeypatch.setattr(client, "stop_worker", tracked_stop)
+    try:
+        assert client.request("ping") == {"ok": True}
+        assert stopped.wait(2.0)
+        time.sleep(0.02)
+    finally:
+        client.close()
+
+
+def test_data_engine_client_pinyin_convert_round_trip():
+    client = DataEngineClient(timeout_seconds=10, idle_timeout_seconds=10.0)
+    try:
+        assert client.request("pinyin_convert", {"text": "银行", "mode": "full"}) == {
+            "full": "yinhang"
+        }
+        assert client.request("pinyin_convert", {"text": "银行", "mode": "units"}) == {
+            "units": ["yin", "hang"]
+        }
+    finally:
+        client.close()

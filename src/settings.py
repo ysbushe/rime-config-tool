@@ -9,11 +9,10 @@ from __future__ import annotations
 
 import json
 import configparser
-import tempfile
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from src.config.paths import settings_path
+from src.config.paths import settings_path, foreign_user_path
 from src.utils.encoding import write_text_utf8
 from src.config.rime_path_detector import RimePathDetector
 from src.utils.logger import get_logger
@@ -23,6 +22,7 @@ logger = get_logger(__name__)
 # 默认值（任何缺失项以此兜底）
 _DEFAULTS: Dict[str, Any] = {
     "rime_dir": "",          # Rime 用户目录（手动覆盖 / 自动探测）
+    "rime_dir_source": "",   # 旧配置无来源；新设置明确区分 manual / auto
     "auto_deploy": False,    # 写文件后是否自动重新部署
     "hotkey_enabled": True,  # 全局热键收藏开关
     "hotkey_combo": "Ctrl+Alt+Q",  # 默认热键组合
@@ -60,21 +60,30 @@ class Settings:
         self._detector = RimePathDetector()
         self.load()
         self._load_backup_ini()
-        # 空路径、失效路径或测试临时目录均重新探测，避免污染真实启动。
+        self.rime_path_warning = ""
+        self.rime_path_candidates: list[str] = []
+        # A configured directory is a user decision, even under TEMP. Preserve
+        # stale values for diagnosis; never silently attach another profile.
         configured = str(self._data.get("rime_dir", ""))
         configured_path = Path(configured) if configured else None
-        try:
-            under_temp = bool(
-                configured_path
-                and configured_path.resolve().is_relative_to(Path(tempfile.gettempdir()).resolve())
-            )
-        except (OSError, ValueError):
-            under_temp = False
-        if not configured_path or not configured_path.is_dir() or under_temp:
+        if configured_path and foreign_user_path(configured) and self._data.get("rime_dir_source") != "manual":
+            self.rime_path_warning = f"旧路径属于其它用户且来源未确认，请重新选择：{configured}"
+            logger.warning(self.rime_path_warning)
+        elif configured_path and not configured_path.is_dir():
+            self.rime_path_warning = f"已配置的 Rime 目录不可用，请重新选择；原路径保留：{configured}"
+            logger.warning(self.rime_path_warning)
+        elif not configured_path:
             detected = self._detector.detect()
             if detected:
                 self._data["rime_dir"] = detected
+                self._data["rime_dir_source"] = "auto"
                 self.save()
+            else:
+                self.rime_path_candidates = self._detector.candidates()
+                self.rime_path_warning = (
+                    "发现多个 Rime 目录，请在设置页重新探测并选择。"
+                    if len(self.rime_path_candidates) > 1 else "未发现可用 Rime 目录，请在设置页指定。"
+                )
 
     # ------------------------------------------------------------------ #
     # 持久化
@@ -154,6 +163,8 @@ class Settings:
     def rime_dir(self, value: str) -> None:
         """手动覆盖 Rime 目录。空字符串表示清除（下次启动重新探测）。"""
         self._data["rime_dir"] = str(value)
+        self._data["rime_dir_source"] = "manual" if value else ""
+        self.rime_path_warning = ""
         self.save()
 
     def rime_dir_path(self) -> Optional[Path]:
@@ -162,7 +173,8 @@ class Settings:
 
     def is_rime_dir_valid(self) -> bool:
         p = self.rime_dir_path()
-        return bool(p and p.is_dir())
+        confirmed = not foreign_user_path(self.rime_dir) or self._data.get("rime_dir_source") == "manual"
+        return bool(confirmed and p and p.is_dir())
 
     # ------------------------------------------------------------------ #
     # 便捷布尔 / 数值访问器

@@ -17,6 +17,8 @@ from src.service.file_transaction import (
 
 
 class RimePatchService:
+    REMOVE = object()
+
     def __init__(self, rime_dir: str, backup: BackupService,
                  writer: TransactionalFileWriter) -> None:
         self.root = Path(rime_dir)
@@ -41,13 +43,48 @@ class RimePatchService:
             raise RuntimeError(f"{filename} 的 patch 节点不是映射")
         return value, revision
 
+    def user_dict_enabled(self, filename: str, patch: dict | None = None) -> bool:
+        """Read saved intent, falling back to deployed schema, then source.
+
+        A custom patch need not contain this option. Rime enables learning by
+        default, but an existing schema may explicitly disable it.
+        """
+        if filename not in {"rime_frost.custom.yaml", "wanxiang.custom.yaml"}:
+            raise RuntimeError("不支持此输入方案的自动调频设置")
+        if patch is not None:
+            if "translator/enable_user_dict" in patch:
+                return self._boolean(patch["translator/enable_user_dict"])
+            translator = patch.get("translator")
+            if isinstance(translator, dict) and "enable_user_dict" in translator:
+                return self._boolean(translator["enable_user_dict"])
+        schema = filename.replace(".custom.yaml", ".schema.yaml")
+        path = self.root / "build" / schema
+        if not path.exists() and patch is not None:
+            path = self.root / schema
+            if not path.exists():
+                return True
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8-sig")) or {}
+            return self._boolean(data.get("translator", {}).get("enable_user_dict", True))
+        except (OSError, UnicodeError, yaml.YAMLError, AttributeError) as exc:
+            raise RuntimeError(f"无法确认自动调频状态（{path.name}）：{exc}") from exc
+
+    @staticmethod
+    def _boolean(value: Any) -> bool:
+        if not isinstance(value, bool):
+            raise RuntimeError("自动调频配置必须是 true 或 false")
+        return value
+
     def save_updates(self, filename: str, updates: dict[str, Any],
                      expected: FileRevision) -> Path:
         path = self._target(filename)
         value, _current = self.read(filename)
         patch = value.setdefault("patch", {})
         for key, item in updates.items():
-            patch[str(key)] = item
+            if item is self.REMOVE:
+                patch.pop(str(key), None)
+            else:
+                patch[str(key)] = item
         payload = yaml.safe_dump(
             value, allow_unicode=True, sort_keys=False,
             default_flow_style=False, width=4096,

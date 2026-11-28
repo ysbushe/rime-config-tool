@@ -9,6 +9,7 @@ htmlcov/
 
 # Virtual environments
 .venv/
+.venv-upgrade/
 venv/
 # 损坏 venv 的现场保留目录（确认无用后可整目录删除）
 .venv.broken-*/

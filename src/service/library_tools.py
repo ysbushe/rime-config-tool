@@ -159,6 +159,72 @@ def diff_phrase_lines(current: str, backup: str) -> dict[str, list[str]]:
     return {"新增": sorted(current_lines - backup_lines), "删除": sorted(backup_lines - current_lines), "未变": sorted(current_lines & backup_lines)}
 
 
+def _read_yaml_mapping(path: Path) -> dict:
+    if not path.is_file():
+        return {}
+    try:
+        import yaml
+        data = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def input_environment_health_check(rime_dir: str | Path, schema_id: str = "") -> list[HealthIssue]:
+    """Read-only diagnostics for first-input English and double-Backspace causes."""
+    root = Path(rime_dir) if rime_dir else None
+    if root is None or not root.is_dir():
+        return []
+    issues: list[HealthIssue] = []
+
+    custom_patch: dict = {}
+    if schema_id:
+        custom_data = _read_yaml_mapping(root / f"{schema_id}.custom.yaml")
+        patch = custom_data.get("patch")
+        if isinstance(patch, dict):
+            custom_patch = patch
+
+        schema_data = _read_yaml_mapping(root / "build" / f"{schema_id}.schema.yaml")
+        if not schema_data:
+            schema_data = _read_yaml_mapping(root / f"{schema_id}.schema.yaml")
+        switches = schema_data.get("switches")
+        if isinstance(switches, list) and switches:
+            first = switches[0] if isinstance(switches[0], dict) else {}
+            if first.get("name") == "ascii_mode" and first.get("reset") != 0 \
+                    and custom_patch.get("switches/@0/reset") != 0:
+                issues.append(HealthIssue(
+                    "input_default_ascii",
+                    "当前方案未声明默认中文（ascii_mode 缺少 reset: 0），开机或新窗口首次输入可能落为英文；"
+                    "可在「输入习惯」开启“新会话默认中文输入”，并检查系统默认输入法设置。",
+                ))
+
+        if "global_ascii" in custom_patch:
+            issues.append(HealthIssue(
+                "misplaced_weasel_option",
+                f"{schema_id}.custom.yaml 中的 global_ascii 属于小狼毫全局选项，"
+                "应配置在 weasel.custom.yaml 才会生效。",
+            ))
+
+    weasel_custom = _read_yaml_mapping(root / "weasel.custom.yaml").get("patch")
+    weasel_patch = weasel_custom if isinstance(weasel_custom, dict) else {}
+    weasel_build = _read_yaml_mapping(root / "build" / "weasel.yaml")
+    build_style = weasel_build.get("style") if isinstance(weasel_build.get("style"), dict) else {}
+
+    inline_preedit = custom_patch.get("style/inline_preedit")
+    if inline_preedit is None:
+        inline_preedit = weasel_patch.get("style/inline_preedit")
+    if inline_preedit is None:
+        inline_preedit = build_style.get("inline_preedit")
+    if inline_preedit is False:
+        issues.append(HealthIssue(
+            "inline_preedit_false",
+            "当前为非内嵌编码（inline_preedit: false），部分浏览器或对话框偶发上屏残留导致需连按 2 次退格；"
+            "若频繁遇到可尝试在 weasel.custom.yaml 改为 inline_preedit: true 对比。",
+        ))
+
+    return issues
+
+
 def parse_import_text(text: str) -> tuple[list[Phrase], list[str]]:
     entries: list[Phrase] = []
     errors: list[str] = []

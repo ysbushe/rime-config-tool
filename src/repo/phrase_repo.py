@@ -15,6 +15,7 @@ from typing import List, Literal, Optional, Tuple
 
 from src.utils.encoding import read_text_utf8, write_text_utf8
 from src.utils.logger import get_logger
+from src.service.file_transaction import capture_revision, FileRevision, FileTransactionConflict
 
 logger = get_logger(__name__)
 
@@ -48,6 +49,7 @@ class PhraseRepo:
         self._header: List[str] = []
         self._entries: List[Phrase] = []
         self._cache = cache  # 可选：CacheService，用于跳过未变化文件的重复解析
+        self.loaded_revision = FileRevision.missing()
         self.load()
 
     def reset(self, path: str, cache: object = None) -> None:
@@ -71,9 +73,14 @@ class PhraseRepo:
         self._header = []
         # 路径为空或为目录（如未设置 Rime 目录）→ 安全降级为空仓储
         if not self.path.is_file():
+            self.loaded_revision = FileRevision.missing()
             logger.info("词库文件不存在或路径无效，初始化空仓储：%s", self.path)
             return
+        revision = capture_revision(self.path)
         content = read_text_utf8(self.path)
+        if capture_revision(self.path) != revision:
+            raise FileTransactionConflict(f"读取时文件已变化，请重新载入：{self.path}")
+        self.loaded_revision = revision
         for raw_line in content.splitlines():
             if raw_line.startswith("#"):
                 self._header.append(raw_line)
@@ -102,6 +109,8 @@ class PhraseRepo:
         if not str(self.path) or self.path.is_dir():
             logger.warning("词库路径无效，跳过写入：%s", self.path)
             return
+        if capture_revision(self.path) != self.loaded_revision:
+            raise FileTransactionConflict(f"文件已被其他程序修改，本次未写入：{self.path}")
         write_text_utf8(self.path, self.serialized_text())
         self.mark_saved()
         logger.info("已写回词库 %d 条：%s", len(self._entries), self.path)
@@ -111,6 +120,7 @@ class PhraseRepo:
         return "\n".join(lines) + "\n"
 
     def mark_saved(self) -> None:
+        self.loaded_revision = capture_revision(self.path)
         if self._cache is not None:
             self._cache.update(self.path)
 
@@ -133,6 +143,7 @@ class PhraseRepo:
             for entry in self._entries
         ]
         clone._cache = None
+        clone.loaded_revision = self.loaded_revision
         return clone
 
     def replace_all(self, entries: List[Phrase]) -> None:

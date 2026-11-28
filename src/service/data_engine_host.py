@@ -17,7 +17,7 @@ from src.service.dictionary_catalog import (
     dictionary_catalog_snapshot,
     input_code,
 )
-from src.service.pinyin_service import PinyinService
+from src.service.pinyin_splitter import PinyinCodeSplitter
 from src.service.sharded_dictionary_index import ShardedDictionaryIndex
 
 
@@ -34,7 +34,7 @@ class _IndexTaskManager:
         self._active_task_id: str | None = None
 
     def start(
-        self, payload: dict, pinyin: PinyinService, *, sharded: bool = False,
+        self, payload: dict, pinyin: PinyinCodeSplitter, *, sharded: bool = False,
     ) -> dict:
         index_path = str(payload["index_dir"] if sharded else payload["index_path"])
         scheme_id = str(payload["scheme_id"])
@@ -145,7 +145,7 @@ class _IndexTaskManager:
 def run() -> int:
     indexes: dict[tuple[str, str], CompactDictionaryIndex] = {}
     sharded_indexes: dict[tuple[str, str], ShardedDictionaryIndex] = {}
-    pinyin = PinyinService()
+    pinyin = PinyinCodeSplitter()
     tasks = _IndexTaskManager()
     for line in sys.stdin:
         request_id = None
@@ -263,6 +263,11 @@ def run() -> int:
                         limit,
                         payload.get("cursor"),
                     )
+            elif operation == "pinyin_convert":
+                result = _pinyin_convert(
+                    str(payload.get("text", "")),
+                    str(payload.get("mode", "full")),
+                )
             else:
                 raise ValueError(f"不支持的数据引擎操作：{operation}")
             _write({"id": request_id, "ok": True, "result": result})
@@ -276,6 +281,25 @@ def run() -> int:
 def _write(payload: dict) -> None:
     payload["version"] = PROTOCOL_VERSION
     print(json.dumps(payload, ensure_ascii=True, separators=(",", ":")), flush=True)
+
+
+def _pinyin_convert(text: str, mode: str) -> dict:
+    """Lazily import pypinyin only when pinyin conversion is requested."""
+    if not text:
+        return {"units": []} if mode == "units" else {"full": ""}
+    from pypinyin import Style, pinyin  # type: ignore
+
+    if mode == "units":
+        result = pinyin(text, style=Style.NORMAL, heteronym=False)
+        units = [
+            "".join(chars).strip().lower()
+            for chars in (result or [])
+            if "".join(chars).strip()
+        ]
+        return {"units": units}
+    result = pinyin(text, style=Style.NORMAL, heteronym=False)
+    full = "".join("".join(chars) for chars in (result or []))
+    return {"full": full}
 
 
 def _parse_roots(value: list) -> list[tuple[str, float]]:

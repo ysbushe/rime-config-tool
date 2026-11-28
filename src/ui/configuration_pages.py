@@ -1,11 +1,18 @@
 """Focused visual editors for input habits."""
 from __future__ import annotations
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
-    QMessageBox, QPushButton, QSizePolicy, QSpinBox, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QFormLayout, QFrame, QGroupBox, QHBoxLayout, QLabel,
+    QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QVBoxLayout, QWidget,
 )
+
+from src.service.rime_patch_service import RimePatchService
+from src.service.system_dictionary_index import (
+    cleanup_legacy_index_cache,
+    legacy_index_cache_files,
+)
+from src.ui.backup_panel import BackupPanel
 
 
 class _PatchPage(QWidget):
@@ -19,8 +26,10 @@ class _PatchPage(QWidget):
         self._environment_provider = environment_provider
         self._deploy_request = deploy_request
         self._apply_pending = False
+        self._apply_target = None
         self._revision = None
         self._loaded_scheme_id = ""
+        self._loaded_root = None
         self._loaded = False
         root = QVBoxLayout(self)
         root.setContentsMargins(22, 18, 22, 14)
@@ -52,11 +61,20 @@ class _PatchPage(QWidget):
         name = resolution.files.display_name if resolution.files else "未确认方案"
         self._context.setText(f"当前方案：{name}　｜　修改保存后才会应用")
         self._context.setToolTip(f"保存位置：{self.filename}")
-        self._save.setEnabled(bool(resolution.writable))
-        if not resolution.writable:
-            self._status.setText("当前方案不可安全确认，本页保持只读：" + resolution.reason)
+        self._save.setEnabled(bool(resolution.writable and not self._apply_pending))
+        if self._apply_pending:
+            if not resolution.writable \
+                    or str(resolution.schema_id or "") != self._loaded_scheme_id \
+                    or self._service_provider().root.resolve() != self._loaded_root:
+                self._application_state_changed("changed")
             return
-        if self._loaded and str(resolution.schema_id or "") == self._loaded_scheme_id:
+        if not resolution.writable:
+            self._loaded = False
+            self._status.setText("当前方案不可安全确认，本页保持只读：" + resolution.reason)
+            self._application_state_changed("changed")
+            return
+        if self._loaded and str(resolution.schema_id or "") == self._loaded_scheme_id \
+                and self._service_provider().root.resolve() == self._loaded_root:
             return
         self._load()
 
@@ -67,20 +85,25 @@ class _PatchPage(QWidget):
             self._load_values(dict(data.get("patch") or {}))
             resolution = self._environment_provider()
             self._loaded_scheme_id = str(resolution.schema_id or "")
+            self._loaded_root = service.root.resolve()
             self._loaded = True
             self._status.setText("修改会暂存在页面中，点击保存后才写入。")
+            self._application_state_changed("loaded")
         except Exception as exc:
+            self._loaded = False
             self._save.setEnabled(False)
             self._status.setText(str(exc))
+            self._application_state_changed("load_failed", str(exc))
 
     def _save_changes(self) -> None:
-        if not self._loaded or self._revision is None:
+        if not self._loaded or self._revision is None or self._apply_pending:
             return
         resolution = self._environment_provider()
         if not resolution.writable:
             QMessageBox.warning(self, "方案已变化", "当前方案无法确认，未写入任何文件。")
             return
-        if str(resolution.schema_id or "") != self._loaded_scheme_id:
+        if str(resolution.schema_id or "") != self._loaded_scheme_id \
+                or self._service_provider().root.resolve() != self._loaded_root:
             QMessageBox.warning(
                 self, "方案已变化",
                 "输入方案已切换，本页原有内容不会写入新方案。请重新进入本页后再修改。",
@@ -88,26 +111,36 @@ class _PatchPage(QWidget):
             self.activate()
             return
         self._save.setEnabled(False)
+        self._application_state_changed("saving")
+        path = None
         try:
             path = self._service_provider().save_updates(
                 self.filename, self._updates(), self._revision,
             )
             self._status.setToolTip(f"已保存：{path.name}")
             self._load()
+            self.saved.emit(str(path))
             if self._deploy_request is not None:
                 self._apply_pending = True
+                self._apply_target = (self._loaded_scheme_id, self.filename, path.resolve(), self._revision)
                 self._status.setText("设置已保存，正在应用到当前输入方案…")
+                self._application_state_changed("applying")
                 requested = bool(self._deploy_request())
                 if not requested and self._apply_pending:
                     self.show_deployment_result(False, "未能启动重新部署。")
             else:
-                self._status.setText("设置已保存。")
+                self._status.setText("设置已保存，尚未应用。请重新部署。")
                 self._save.setEnabled(True)
-            self.saved.emit(str(path))
+                self._application_state_changed("saved")
         except Exception as exc:
             self._apply_pending = False
             self._save.setEnabled(True)
-            QMessageBox.warning(self, "保存失败", str(exc))
+            if path is not None:
+                self._status.setText(f"设置已保存，但尚未确认应用：{exc}")
+                self._application_state_changed("failed", str(exc))
+            else:
+                self._application_state_changed("save_failed", str(exc))
+                QMessageBox.warning(self, "保存失败", str(exc))
 
     def show_deployment_result(self, ok: bool, message: str) -> None:
         """Show the final outcome for a deployment requested by this page."""
@@ -117,15 +150,42 @@ class _PatchPage(QWidget):
         resolution = self._environment_provider()
         same_scheme = str(resolution.schema_id or "") == self._loaded_scheme_id
         self._save.setEnabled(bool(resolution.writable and same_scheme))
+        try:
+            service = self._service_provider()
+            _, revision = service.read(self.filename)
+            target = service.root / self.filename
+            current = (str(resolution.schema_id or ""), self.filename, target.resolve(), revision)
+        except Exception:
+            current = None
+        if not same_scheme or current != self._apply_target:
+            self._status.setText("设置已保存，但目录、方案或文件已变化；旧部署结果不能确认当前设置。")
+            self._save.setEnabled(False)
+            self._loaded = False
+            self._application_state_changed("changed")
+            return
         if ok:
-            self._status.setText("设置已保存并应用到当前输入方案。")
+            try:
+                self._verify_deployment()
+            except Exception as exc:
+                self._status.setText(f"设置已保存，但尚未确认应用：{exc}")
+                self._application_state_changed("failed", str(exc))
+                return
+            self._status.setText("设置已保存并完成部署，算法服务已恢复；实际输入效果请确认。")
             self._status.setToolTip(message)
+            self._application_state_changed("applied")
         else:
             self._status.setText(f"设置已保存，但尚未应用：{message}")
             self._status.setToolTip(message)
+            self._application_state_changed("failed", message)
+
+    def _application_state_changed(self, state: str, message: str = "") -> None:
+        """Allow a page to display the progress of its settings."""
 
     def _load_values(self, patch: dict) -> None:
         raise NotImplementedError
+
+    def _verify_deployment(self) -> None:
+        """Subclasses may verify settings against the compiled schema."""
 
     def _updates(self) -> dict:
         raise NotImplementedError
@@ -206,6 +266,31 @@ class InputHabitsWidget(_PatchPage):
         form.addRow("翻页按键（可多选）：", paging)
         form.addRow("候选上屏：", selection)
         form.addRow("左 Shift：", shift_row)
+        self._frequency_actual: bool | None = None
+        self._frequency_phase = "loaded"
+        self._frequency_message = ""
+        self._user_dict = QCheckBox("开启自动调频", common)
+        user_dict_row, _ = _explained_control(
+            self._user_dict,
+            "勾选开启，取消勾选关闭。根据选词习惯调整候选顺序；"
+            "关闭后保留已有记录和手工短语。",
+            common, control_width=260,
+        )
+        form.addRow(user_dict_row)
+        self._default_chinese = QCheckBox("新会话默认中文输入", common)
+        default_chinese_row, _ = _explained_control(
+            self._default_chinese,
+            "开机或新程序窗口首次输入时默认进入中文态（写入 switches/@0/reset: 0），"
+            "避免一开始落在英文。",
+            common, control_width=260,
+        )
+        form.addRow(default_chinese_row)
+        self._user_dict_status = QLabel(common)
+        self._user_dict_status.setWordWrap(True)
+        self._user_dict_status.setProperty("role", "info")
+        self._user_dict_status.setAccessibleName("自动调频当前状态与执行结果")
+        form.addRow(self._user_dict_status)
+        self._user_dict.toggled.connect(self._frequency_toggled)
         self._content.addWidget(common)
         self._wanxiang_group = QGroupBox("万象专用设置", self)
         wanxiang = self._wanxiang_group
@@ -219,7 +304,6 @@ class InputHabitsWidget(_PatchPage):
         info.setProperty("role", "warning")
         wanxiang_layout.addWidget(info)
         wanxiang_form = QFormLayout()
-        self._wx_user_dict = QCheckBox("启用用户词频与个人词库", wanxiang)
         self._wx_sentence = QCheckBox("启用整句组句", wanxiang)
         self._wx_context = QCheckBox("启用上下文建议", wanxiang)
         self._wx_english_spacing = QComboBox(wanxiang)
@@ -234,10 +318,6 @@ class InputHabitsWidget(_PatchPage):
             "Caps Lock 直接切换中英文", wanxiang,
         )
         self._wx_tone_lookup = QCheckBox("反查时允许声调", wanxiang)
-        user_dict_row, _ = _explained_control(
-            self._wx_user_dict, "记住你的常用词和使用频率，让常用候选逐渐靠前。",
-            wanxiang, control_width=210,
-        )
         sentence_row, _ = _explained_control(
             self._wx_sentence, "输入较长拼音时，允许自动组合成完整句子。",
             wanxiang, control_width=210,
@@ -263,7 +343,6 @@ class InputHabitsWidget(_PatchPage):
             self._wx_tone_lookup, "用拼音查字时可以输入声调，以缩小查找范围。",
             wanxiang, control_width=210,
         )
-        wanxiang_form.addRow(user_dict_row)
         wanxiang_form.addRow(sentence_row)
         wanxiang_form.addRow(context_row)
         wanxiang_form.addRow("英文空格：", spacing_row)
@@ -303,6 +382,10 @@ class InputHabitsWidget(_PatchPage):
         )
         self._wanxiang_group.setEnabled(str(resolution.schema_id or "") == "wanxiang")
         super().activate()
+        if self._loaded and not self._apply_pending \
+                and str(resolution.schema_id or "") == self._loaded_scheme_id \
+                and self._service_provider().root.resolve() == self._loaded_root:
+            self._application_state_changed(self._frequency_phase, self._frequency_message)
 
     def _load_values(self, patch: dict) -> None:
         self._page_size.setValue(int(patch.get("menu/page_size", 5)))
@@ -326,7 +409,10 @@ class InputHabitsWidget(_PatchPage):
         ]
         shift = str(patch.get("ascii_composer/switch_key/Shift_L", "commit_code"))
         self._shift.setCurrentIndex(max(0, self._shift.findData(shift)))
-        self._wx_user_dict.setChecked(bool(patch.get("translator/enable_user_dict", True)))
+        self._user_dict.setChecked(
+            self._service_provider().user_dict_enabled(self.filename, patch)
+        )
+        self._default_chinese.setChecked(patch.get("switches/@0/reset") == 0)
         self._wx_sentence.setChecked(bool(patch.get("translator/enable_sentence", True)))
         self._wx_context.setChecked(bool(patch.get("translator/contextual_suggestions", True)))
         spacing = str(patch.get("wanxiang_english/english_spacing", "smart"))
@@ -362,13 +448,14 @@ class InputHabitsWidget(_PatchPage):
                 {"when": "has_menu", "accept": "apostrophe", "send": "3"},
             ])
         updates = {
+            "translator/enable_user_dict": self._user_dict.isChecked(),
+            "switches/@0/reset": 0 if self._default_chinese.isChecked() else RimePatchService.REMOVE,
             "menu/page_size": self._page_size.value(),
             "key_binder/bindings/+": bindings,
             "ascii_composer/switch_key/Shift_L": self._shift.currentData(),
         }
         if self.filename == "wanxiang.custom.yaml":
             updates.update({
-                "translator/enable_user_dict": self._wx_user_dict.isChecked(),
                 "translator/enable_sentence": self._wx_sentence.isChecked(),
                 "translator/contextual_suggestions": self._wx_context.isChecked(),
                 "wanxiang_english/english_spacing": self._wx_english_spacing.currentData(),
@@ -380,19 +467,102 @@ class InputHabitsWidget(_PatchPage):
             })
         return updates
 
+    def _verify_deployment(self) -> None:
+        service = self._service_provider()
+        data, _ = service.read(self.filename)
+        expected = service.user_dict_enabled(self.filename, data["patch"])
+        actual = service.user_dict_enabled(self.filename)
+        if actual != expected:
+            raise RuntimeError("自动调频与部署后的配置不一致，请检查方案配置和部署错误。")
+
+    def _application_state_changed(self, state: str, message: str = "") -> None:
+        self._frequency_phase = state
+        self._frequency_message = message
+        self._user_dict.setEnabled(state not in {"saving", "applying", "changed", "load_failed"})
+        if state in {"loaded", "ready", "saved", "applied", "save_failed"}:
+            try:
+                self._frequency_actual = self._service_provider().user_dict_enabled(self.filename)
+            except Exception:
+                self._frequency_actual = None
+            if state == "applied" and self._frequency_actual is not self._user_dict.isChecked():
+                self._frequency_phase = "ready"
+        elif state in {"failed", "changed", "load_failed"}:
+            # A compiled file alone cannot confirm a failed service restart.
+            self._frequency_actual = None
+        self._refresh_frequency_status()
+
+    def _frequency_toggled(self, _checked: bool) -> None:
+        self._frequency_phase = "ready"
+        self._frequency_message = ""
+        self._refresh_frequency_status()
+
+    def _refresh_frequency_status(self) -> None:
+        target = "开启" if self._user_dict.isChecked() else "关闭"
+        current = (
+            "未确认" if self._frequency_actual is None
+            else "已开启" if self._frequency_actual else "已关闭"
+        )
+        phase = self._frequency_phase
+        if phase == "saving":
+            detail = f"正在保存：{target}自动调频…"
+        elif phase == "applying":
+            detail = f"正在执行：{target}自动调频，等待部署和生效核验…"
+        elif phase == "applied":
+            detail = f"执行成功：自动调频已{target}。"
+        elif phase == "failed":
+            detail = f"执行未成功或未确认生效：{self._frequency_message}"
+        elif phase == "save_failed":
+            detail = f"保存失败，未执行切换：{self._frequency_message}"
+        elif phase == "load_failed":
+            detail = f"无法读取设置，未执行切换：{self._frequency_message}"
+        elif phase == "changed":
+            detail = "目录、方案或配置已变化，请重新进入本页确认状态。"
+        elif phase == "saved":
+            detail = "设置已保存，尚未执行。请重新部署后确认状态。"
+        elif self._frequency_actual is self._user_dict.isChecked():
+            detail = "执行状态：当前设置已生效，无待应用变更。"
+        else:
+            detail = f"待执行：{target}自动调频，点击“保存并应用”后生效。"
+        shown_target = "待确认" if phase in {"changed", "load_failed"} else target
+        self._user_dict_status.setText(
+            f"当前生效：{current}　｜　设置目标：{shown_target}\n{detail}"
+        )
+
 
 class LibraryMaintenanceWidget(QWidget):
-    def __init__(self, phrase_manager, parent=None) -> None:
+    def __init__(
+        self,
+        phrase_manager,
+        parent=None,
+        *,
+        settings=None,
+        backup=None,
+        environment_provider=None,
+    ) -> None:
         super().__init__(parent)
-        root = QVBoxLayout(self)
-        root.setContentsMargins(22, 18, 22, 14)
-        title = QLabel("词库维护", self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+
+        container = QWidget(scroll)
+        root = QVBoxLayout(container)
+        root.setContentsMargins(22, 18, 22, 18)
+        root.setSpacing(12)
+
+        title = QLabel("词库维护", container)
         title.setObjectName("PageTitle")
-        note = QLabel("集中放置低频、批量和诊断工具；日常增删改仍在词库工作台完成。", self)
+        note = QLabel("集中放置词库体检、批量整理与备份恢复工具；日常增删改仍在词库工作台完成。", container)
         note.setObjectName("PageSubtitle")
         root.addWidget(title)
         root.addWidget(note)
-        group = QGroupBox("维护工具", self)
+
+        group = QGroupBox("维护工具", container)
         form = QFormLayout(group)
         actions = (
             ("重复项管理", "查找同文本多编码与同编码多文本", phrase_manager.open_duplicates),
@@ -401,10 +571,53 @@ class LibraryMaintenanceWidget(QWidget):
             ("跨方案导入", "对白霜与万象个人词库执行安全导入", phrase_manager.open_scheme_import),
             ("部署状态", "查看部署进度、最近结果并可立即重新部署", phrase_manager.open_deployment_status),
             ("修改历史", "查看本工具记录的词库操作历史", phrase_manager.open_history),
+            ("清理旧版索引缓存", "回收已退役的一代系统词典缓存文件（不影响现役词典）", self._cleanup_legacy_index_cache),
         )
         for title_text, detail, callback in actions:
             button = QPushButton(title_text, group)
             button.clicked.connect(callback)
             form.addRow(QLabel(detail, group), button)
         root.addWidget(group)
+
+        self.backup_panel: BackupPanel | None = None
+        if settings is not None:
+            self.backup_panel = BackupPanel(
+                settings,
+                backup=backup,
+                environment_provider=environment_provider,
+                parent=container,
+            )
+            root.addWidget(self.backup_panel)
         root.addStretch(1)
+
+        scroll.setWidget(container)
+        outer.addWidget(scroll)
+
+    def refresh(self) -> None:
+        if self.backup_panel is not None:
+            self.backup_panel.refresh()
+
+    def _cleanup_legacy_index_cache(self) -> None:
+        files = legacy_index_cache_files()
+        if not files:
+            QMessageBox.information(
+                self, "清理旧版索引缓存", "当前没有可清理的旧版索引缓存文件。"
+            )
+            return
+        total_mb = sum(p.stat().st_size for p in files) / (1024 * 1024)
+        answer = QMessageBox.question(
+            self,
+            "清理旧版索引缓存",
+            f"检测到 {len(files)} 个已退役的一代索引缓存文件，共约 {total_mb:.1f} MB。\n"
+            "清理不会影响当前词典查询与个人词库，是否立即删除？",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        removed, freed = cleanup_legacy_index_cache()
+        QMessageBox.information(
+            self,
+            "清理完成",
+            f"已清理 {removed} 个旧版索引缓存文件，释放 {freed / (1024 * 1024):.1f} MB 空间。",
+        )

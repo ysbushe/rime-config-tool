@@ -88,8 +88,8 @@ class RimePreviewService:
         self._queued_code = ""
         self._busy = False
         self._idle_timer: threading.Timer | None = None
-        # Keep the preview host warm while the user edits, then release librime.
-        self._idle_timeout_seconds = 10 * 60
+        # Keep the preview host warm briefly while the user edits, then release librime.
+        self._idle_timeout_seconds = 2 * 60
 
     def _cancel_idle_close_locked(self) -> None:
         if self._idle_timer is not None:
@@ -360,7 +360,11 @@ class RimePreviewService:
             candidate = Path(self._deployer_path).parent / "rime.dll"
             if candidate.is_file():
                 return candidate
-        roots = [Path.home() / "AppData/Local/Programs/Rime", Path("C:/Program Files/Rime")]
+        from src.config.paths import local_appdata_dir
+        local = local_appdata_dir()
+        roots = ([local / "Programs/Rime", local / "Rime"] if local else [])
+        if not __import__("os").environ.get("RIME_CONFIG_USER_ROOT"):
+            roots.append(Path(__import__("os").environ.get("ProgramFiles", "C:/Program Files")) / "Rime")
         for root in roots:
             if root.is_dir():
                 matches = sorted(root.glob("weasel-*/rime.dll"), reverse=True)

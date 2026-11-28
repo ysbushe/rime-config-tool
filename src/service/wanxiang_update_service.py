@@ -17,6 +17,9 @@ from src import __version__
 from src.config.paths import user_config_dir
 from src.service.backup_service import BackupService
 from src.service.file_transaction import FileChange, TransactionalFileWriter, capture_revision
+from src.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 OFFICIAL_REPOSITORY = "amzxyz/rime_wanxiang"
@@ -93,7 +96,8 @@ class WanxiangUpdateService:
         try:
             value = yaml.safe_load(path.read_text(encoding="utf-8-sig")) or {}
             return str((value.get("schema") or {}).get("version", ""))
-        except Exception:
+        except Exception as exc:
+            logger.debug("读取 wanxiang.schema.yaml 版本失败：%s", exc)
             return ""
 
     def check(self) -> WanxiangUpdateReport:
@@ -258,7 +262,8 @@ class WanxiangUpdateService:
         try:
             state = self._load_recovery_pointer()
             return self._safe_recovery_path(state.get("snapshot_dir")).is_dir()
-        except Exception:
+        except Exception as exc:
+            logger.debug("读取万象恢复备份状态失败：%s", exc)
             return False
 
     def recovery_summary(self) -> str:
@@ -271,7 +276,8 @@ class WanxiangUpdateService:
                 f"{state.get('target_version') or '未知'} 前，"
                 f"{state.get('created_at') or '时间未知'}"
             )
-        except Exception:
+        except Exception as exc:
+            logger.debug("读取万象恢复摘要失败：%s", exc)
             return "暂无独立更新备份"
 
     def rollback_last_update(self) -> tuple[bool, str]:

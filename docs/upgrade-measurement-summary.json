@@ -1,0 +1,326 @@
+{
+  "before": {
+    "direct-data": {
+      "startup_ms": 908.2589999998163,
+      "hot_ping_ms": 0.08960000013757963,
+      "private_mib": 67.78125,
+      "working_set_mib": 76.4453125,
+      "idle_cpu_percent_one_core": 0.0,
+      "index_build_ms": 517.4738999994588,
+      "first_query_ms": 63.96399999903224,
+      "hot_query_ms": 11.686399999234709,
+      "task_peak_private_mib": 71.34765625,
+      "task_peak_working_set_mib": 81.0703125,
+      "returned_private_mib": 69.078125,
+      "process_counts": [
+        2,
+        2,
+        2
+      ],
+      "modules": {
+        "qt_widgets": false,
+        "pypinyin": true
+      }
+    },
+    "entry-data": {
+      "startup_ms": 1580.4732000015065,
+      "hot_ping_ms": 0.12140000035287812,
+      "private_mib": 90.45703125,
+      "working_set_mib": 108.19140625,
+      "idle_cpu_percent_one_core": 0.0,
+      "index_build_ms": 501.2263000007806,
+      "first_query_ms": 12.680800000453019,
+      "hot_query_ms": 10.968500000672066,
+      "task_peak_private_mib": 92.10546875,
+      "task_peak_working_set_mib": 110.33203125,
+      "returned_private_mib": 91.42578125,
+      "process_counts": [
+        2,
+        2,
+        2
+      ],
+      "modules": {
+        "qt_widgets": true,
+        "pypinyin": true
+      }
+    },
+    "gui": {
+      "startup_ms": 5599.905100001706,
+      "first_catalog_ms": 23.431699999491684,
+      "hot_catalog_ms": 22.123000000647153,
+      "states": {
+        "startup": {
+          "private_tree_mib": 130.17578125,
+          "main_private_mib": 127.2265625,
+          "main_working_set_mib": 198.28515625,
+          "main_peak_private_mib": 127.54296875,
+          "main_peak_working_set_mib": 198.5703125,
+          "cpu_tree_percent_one_core": 1.5625,
+          "counts": [
+            2,
+            2,
+            2
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tray_idle": {
+          "private_tree_mib": 130.1484375,
+          "main_private_mib": 127.19921875,
+          "main_working_set_mib": 198.296875,
+          "main_peak_private_mib": 127.54296875,
+          "main_peak_working_set_mib": 198.5703125,
+          "cpu_tree_percent_one_core": 0.0,
+          "counts": [
+            2,
+            2,
+            2
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            0
+          ]
+        },
+        "common_pages": {
+          "private_tree_mib": 186.97265625,
+          "main_private_mib": 135.80859375,
+          "main_working_set_mib": 207.234375,
+          "main_peak_private_mib": 135.87109375,
+          "main_peak_working_set_mib": 207.3046875,
+          "cpu_tree_percent_one_core": 71.875,
+          "counts": [
+            5,
+            5,
+            5
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            2,
+            0
+          ]
+        },
+        "dictionary_page": {
+          "private_tree_mib": 212.37109375,
+          "main_private_mib": 136.3203125,
+          "main_working_set_mib": 208.4296875,
+          "main_peak_private_mib": 136.3203125,
+          "main_peak_working_set_mib": 208.46875,
+          "cpu_tree_percent_one_core": 29.6875,
+          "counts": [
+            5,
+            5,
+            5
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            0
+          ]
+        },
+        "dictionary_queried": {
+          "private_tree_mib": 212.37109375,
+          "main_private_mib": 136.3203125,
+          "main_working_set_mib": 208.47265625,
+          "main_peak_private_mib": 136.3828125,
+          "main_peak_working_set_mib": 208.53125,
+          "cpu_tree_percent_one_core": 0.0,
+          "counts": [
+            5,
+            5,
+            5
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            0
+          ]
+        },
+        "returned_idle": {
+          "private_tree_mib": 212.50390625,
+          "main_private_mib": 136.453125,
+          "main_working_set_mib": 208.671875,
+          "main_peak_private_mib": 136.515625,
+          "main_peak_working_set_mib": 208.72265625,
+          "cpu_tree_percent_one_core": 0.0,
+          "counts": [
+            5,
+            5,
+            5
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "after": {
+    "direct-data": {
+      "startup_ms": 769.9692000005598,
+      "hot_ping_ms": 0.10579999980109278,
+      "private_mib": 18.76171875,
+      "working_set_mib": 28.3515625,
+      "idle_cpu_percent_one_core": 0.0,
+      "index_build_ms": 426.4612000006309,
+      "first_query_ms": 9.715700000015204,
+      "hot_query_ms": 9.382100000948412,
+      "task_peak_private_mib": 23.3828125,
+      "task_peak_working_set_mib": 33.2421875,
+      "returned_private_mib": 21.03515625,
+      "process_counts": [
+        2,
+        2,
+        2
+      ],
+      "modules": {
+        "qt_widgets": false,
+        "pypinyin": false
+      }
+    },
+    "entry-data": {
+      "startup_ms": 621.194800000012,
+      "hot_ping_ms": 0.12249999963387381,
+      "private_mib": 18.1640625,
+      "working_set_mib": 28.35546875,
+      "idle_cpu_percent_one_core": 0.0,
+      "index_build_ms": 374.71720000030473,
+      "first_query_ms": 13.00970000011148,
+      "hot_query_ms": 10.210799999185838,
+      "task_peak_private_mib": 23.30859375,
+      "task_peak_working_set_mib": 33.3984375,
+      "returned_private_mib": 20.78125,
+      "process_counts": [
+        2,
+        2,
+        2
+      ],
+      "modules": {
+        "qt_widgets": false,
+        "pypinyin": false
+      }
+    },
+    "gui": {
+      "startup_ms": 5659.559199999421,
+      "first_catalog_ms": 14.550199999575852,
+      "hot_catalog_ms": 15.503599999647122,
+      "states": {
+        "startup": {
+          "private_tree_mib": 131.00390625,
+          "main_private_mib": 128.0625,
+          "main_working_set_mib": 198.09375,
+          "main_peak_private_mib": 128.37890625,
+          "main_peak_working_set_mib": 198.3515625,
+          "cpu_tree_percent_one_core": 1.5625,
+          "counts": [
+            2,
+            2,
+            2
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tray_idle": {
+          "private_tree_mib": 130.9765625,
+          "main_private_mib": 128.03515625,
+          "main_working_set_mib": 198.109375,
+          "main_peak_private_mib": 128.37890625,
+          "main_peak_working_set_mib": 198.3515625,
+          "cpu_tree_percent_one_core": 0.0,
+          "counts": [
+            2,
+            2,
+            2
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            0
+          ]
+        },
+        "common_pages": {
+          "private_tree_mib": 162.5390625,
+          "main_private_mib": 135.8515625,
+          "main_working_set_mib": 207.5625,
+          "main_peak_private_mib": 135.921875,
+          "main_peak_working_set_mib": 207.6328125,
+          "cpu_tree_percent_one_core": 53.125,
+          "counts": [
+            5,
+            5,
+            5
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            1
+          ]
+        },
+        "dictionary_page": {
+          "private_tree_mib": 163.41015625,
+          "main_private_mib": 136.63671875,
+          "main_working_set_mib": 208.62109375,
+          "main_peak_private_mib": 136.63671875,
+          "main_peak_working_set_mib": 208.640625,
+          "cpu_tree_percent_one_core": 10.9375,
+          "counts": [
+            5,
+            5,
+            5
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            0
+          ]
+        },
+        "dictionary_queried": {
+          "private_tree_mib": 163.4453125,
+          "main_private_mib": 136.76953125,
+          "main_working_set_mib": 208.640625,
+          "main_peak_private_mib": 136.83984375,
+          "main_peak_working_set_mib": 208.6953125,
+          "cpu_tree_percent_one_core": 0.0,
+          "counts": [
+            5,
+            5,
+            5
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            0
+          ]
+        },
+        "returned_idle": {
+          "private_tree_mib": 163.54296875,
+          "main_private_mib": 136.76953125,
+          "main_working_set_mib": 208.828125,
+          "main_peak_private_mib": 136.83984375,
+          "main_peak_working_set_mib": 208.87890625,
+          "cpu_tree_percent_one_core": 0.0,
+          "counts": [
+            5,
+            5,
+            5
+          ],
+          "cpu_unmeasured_processes": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "equivalence": "12 fresh 1400-row builds; candidates identical; catalogs identical; stdout clean",
+  "note": "Medians of 3 runs. WS is per process, not sum. CPU 1s sampled, not cumulative."
+}

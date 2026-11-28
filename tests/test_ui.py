@@ -582,3 +582,28 @@ def test_settings_updates_status_when_diagnostics_closes(qapp) -> None:
     widget._poll_input_diagnostics()
     assert not widget._diagnostics_poll.isActive()
     assert widget._lbl_diagnostics_status.text() == "输入诊断已停止。"
+
+
+def test_phrase_manager_pending_deploy_banner_shows_and_clears(qapp, app_context) -> None:
+    from src.ui.phrase_manager import PhraseManager
+
+    app_context.settings.auto_deploy = False
+    manager = PhraseManager(
+        app_context.phrase_repo,
+        app_context.group_service,
+        app_context.backup_service,
+        app_context.settings,
+        app_context.deploy_service,
+        app_context.pinyin_service,
+        app_context.system_dictionary_index,
+        app_context.rime_preview_service,
+        app_context.metadata_store,
+    )
+    assert manager._pending_deploy_banner.isHidden()
+
+    manager._schedule_deploy()
+    assert not manager._pending_deploy_banner.isHidden()
+    assert "尚未部署" in manager._pending_deploy_label.text()
+
+    manager.clear_deploy_needed()
+    assert manager._pending_deploy_banner.isHidden()

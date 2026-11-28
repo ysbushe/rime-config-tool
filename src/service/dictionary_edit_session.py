@@ -107,7 +107,9 @@ class DictionaryEditSession:
             raise ValueError(error)
         self.repo.replace_all(self.entries)
         if self.backup_service is not None:
-            self.backup_service.backup(self.item.path.name)
+            saved = self.backup_service.backup(self.item.path.name)
+            if self.item.path.is_file() and saved is None:
+                raise RuntimeError(f"{self.item.path.name} 备份失败，已停止保存")
         if self.transaction_writer is not None:
             self.transaction_writer.commit([FileChange(
                 self.item.path,

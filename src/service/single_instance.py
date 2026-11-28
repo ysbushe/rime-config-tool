@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import ctypes
+from ctypes import wintypes
 import hashlib
 import os
 import sys
+import threading
 import time
+from typing import Callable
 
 
 _INSTANCE_NAMESPACE_ENV = "RIME_CONFIG_INSTANCE_NAMESPACE"
@@ -32,11 +35,14 @@ class SingleInstanceGuard:
     _ALREADY_EXISTS = 183
     _EVENT_MODIFY_STATE = 0x0002
     _WAIT_OBJECT_0 = 0
+    _INFINITE = 0xFFFFFFFF
 
     def __init__(self) -> None:
         self._name, self._wake_event = _kernel_object_names()
         self._handle = None
         self._wake_handle = None
+        self._stop_handle = None
+        self._listener_thread: threading.Thread | None = None
 
     def acquire(self) -> bool:
         if not sys.platform.startswith("win"):
@@ -55,6 +61,7 @@ class SingleInstanceGuard:
             self._wake_handle = kernel32.CreateEventW(
                 None, False, False, self._wake_event
             )
+            self._stop_handle = kernel32.CreateEventW(None, True, False, None)
             return True
         except Exception:
             return True
@@ -92,9 +99,53 @@ class SingleInstanceGuard:
         except Exception:
             return False
 
+    def start_wakeup_listener(self, on_wakeup: Callable[[], None]) -> None:
+        """Wait for Windows wakeup events with 0% idle CPU and zero timer polling."""
+        if (
+            self._wake_handle is None
+            or self._stop_handle is None
+            or not sys.platform.startswith("win")
+        ):
+            return
+        if self._listener_thread is not None and self._listener_thread.is_alive():
+            return
+        wake_handle = self._wake_handle
+        stop_handle = self._stop_handle
+
+        def _wait_loop() -> None:
+            kernel32 = ctypes.windll.kernel32
+            handles = (wintypes.HANDLE * 2)(wake_handle, stop_handle)
+            while True:
+                result = kernel32.WaitForMultipleObjects(2, handles, False, self._INFINITE)
+                if result == self._WAIT_OBJECT_0:
+                    try:
+                        on_wakeup()
+                    except Exception:
+                        pass
+                else:
+                    return
+
+        self._listener_thread = threading.Thread(
+            target=_wait_loop, daemon=True, name="single-instance-wakeup",
+        )
+        self._listener_thread.start()
+
     def release(self) -> None:
         if not sys.platform.startswith("win"):
             return
+        try:
+            kernel32 = ctypes.windll.kernel32
+            if self._stop_handle is not None:
+                kernel32.SetEvent(ctypes.c_void_p(self._stop_handle))
+            if self._listener_thread is not None and self._listener_thread.is_alive():
+                self._listener_thread.join(timeout=0.5)
+            if self._stop_handle is not None:
+                kernel32.CloseHandle(ctypes.c_void_p(self._stop_handle))
+        except Exception:
+            pass
+        finally:
+            self._stop_handle = None
+            self._listener_thread = None
         try:
             kernel32 = ctypes.windll.kernel32
             if self._wake_handle is not None:

@@ -27,7 +27,7 @@ from src.encoding.code_suggestions import raw_code
 from src.repo.phrase_repo import Phrase, PhraseRepo
 from src.service.pinyin_service import PinyinService
 from src.service.quick_tune_session import QuickTuneSession, TuneCandidate
-from src.service.system_dictionary_index import SystemDictionaryIndex
+from src.service.vnext_dictionary_index import VNextDictionaryIndex
 from src.ui.dialog_workbench import dialog_section
 from src.ui.index_progress import present_index_progress
 
@@ -53,7 +53,7 @@ class QuickTuneDialog(QDialog):
             self, repo: PhraseRepo, pinyin: PinyinService,
             preview_service=None, save_changes: SaveCallback | None = None,
             initial_phrase: Phrase | None = None, parent=None,
-            dictionary_index: SystemDictionaryIndex | None = None) -> None:
+            dictionary_index: VNextDictionaryIndex | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("AppDialog")
         self.setWindowTitle("字词快速调节")

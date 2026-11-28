@@ -21,10 +21,8 @@ from types import SimpleNamespace
 from PySide6.QtCore import QTimer, QUrl, Qt, Signal
 from PySide6.QtGui import QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
-    QCheckBox,
     QDialog,
     QFormLayout,
-    QGridLayout,
     QFrame,
     QGroupBox,
     QHBoxLayout,
@@ -48,7 +46,6 @@ from src.config.paths import (
     user_config_dir,
 )
 from src.repo.schema_repo import SchemaRepo
-from src.ui.click_activated_combo import ClickActivatedComboBox
 from src.ui.visible_checkbox import VisibleCheckBox
 from src.ui.wanxiang_update_notice import (
     WanxiangCompatibilityDialog, WanxiangStatusPanel,
@@ -56,18 +53,11 @@ from src.ui.wanxiang_update_notice import (
 )
 from src.ui.wanxiang_deployment_dialog import WanxiangDeploymentDialog
 from src.ui.application_update_dialog import ApplicationUpdateDialog
-from src.ui.restore_preview_dialog import RestorePreviewDialog
-from src.ui.click_activated_spin import ClickActivatedSpinBox
 from src.settings import Settings
 from src.service.autostart import Autostart
 from src.service.deploy_service import DeployService
 from src.service.data_engine_service import DataEngineClient
 from src.service.managed_files import managed_scheme
-from src.service.dictionary_catalog import (
-    dictionary_catalog_signature,
-    dictionary_catalog_snapshot,
-)
-from src.service.rime_profiles import scheme_title
 from src.service.input_diagnostics_launcher import (
     diagnostics_process_running,
     launch_input_diagnostics,
@@ -227,21 +217,7 @@ class SettingsWidget(QWidget):
         self._diagnostics_poll = QTimer(self)
         self._diagnostics_poll.setInterval(500)
         self._diagnostics_poll.timeout.connect(self._poll_input_diagnostics)
-        self._backup = backup or BackupService(
-            settings.rime_dir, getattr(settings, "backup_count", 5),
-            getattr(settings, "backup_dir", ""))
-        self._managed_labels: dict[str, QLabel] = {}
         self._managed_open: dict[str, QPushButton] = {}
-        self._extension_labels: dict[str, QLabel] = {}
-        self._extension_open: dict[str, QPushButton] = {}
-        self._extension_paths: dict[str, Path] = {}
-        self._dictionary_results: queue.SimpleQueue[tuple[int, dict | None, str]] = queue.SimpleQueue()
-        self._dictionary_generation = 0
-        self._dictionary_refresh_key: tuple | None = None
-        self._dictionary_poll = QTimer(self)
-        self._dictionary_poll.setInterval(50)
-        self._dictionary_poll.timeout.connect(self._drain_dictionary_results)
-        self._backup_versions_signature: tuple[str, str, int] | None = None
         self._update_results: queue.SimpleQueue[tuple] = queue.SimpleQueue()
         self._update_poll = QTimer(self)
         self._update_poll.setInterval(100)
@@ -263,17 +239,14 @@ class SettingsWidget(QWidget):
         if self._disposed:
             return
         self._disposed = True
-        self._dictionary_generation += 1
         for timer in (
             self._wanxiang_poll, self._diagnostics_poll,
-            self._dictionary_poll, self._update_poll, self._wanxiang_test_timer,
+            self._update_poll, self._wanxiang_test_timer,
         ):
             timer.stop()
         if self._wanxiang_test_progress is not None:
             self._wanxiang_test_progress.finish()
         self._application_update_progress.finish()
-        if self._data_engine_client is not None:
-            self._data_engine_client.cancel_pending()
 
     def _scheme_resolution(self):
         return self._environment_provider() if self._environment_provider is not None else None
@@ -390,105 +363,29 @@ class SettingsWidget(QWidget):
         self._lbl_deploy = QLabel()
         rime_form.addRow(self._lbl_deploy)
 
+        self._lbl_schema_summary = QLabel()
+        self._lbl_schema_summary.setProperty("role", "info")
+        self._lbl_schema_summary.setWordWrap(True)
+        rime_form.addRow("当前输入方案：", self._lbl_schema_summary)
+
+        files_row = QHBoxLayout()
+        for key, title in (("phrase", "打开个人词库"), ("schema", "打开方案配置"), ("symbols", "打开符号表")):
+            btn = QPushButton(title)
+            btn.setEnabled(False)
+            btn.clicked.connect(lambda _=False, name=key: self._open_managed_file(name))
+            self._managed_open[key] = btn
+            files_row.addWidget(btn)
+        self._btn_open_rime_dir = QPushButton("打开 Rime 目录")
+        self._btn_open_rime_dir.clicked.connect(self._open_active_rime_dir)
+        files_row.addWidget(self._btn_open_rime_dir)
+        files_row.addStretch(1)
+        rime_form.addRow("快速打开：", files_row)
+
         self._btn_deploy = QPushButton("立即重新部署")
         self._btn_deploy.setObjectName("Primary")
         self._btn_deploy.clicked.connect(self._on_deploy)
         rime_form.addRow(self._btn_deploy)
         return g_rime
-
-    def _build_dictionary_groups(
-            self) -> tuple[QGroupBox, QGroupBox, QGroupBox, QGroupBox]:
-        g_schema = QGroupBox("当前输入方案")
-        schema_form = QFormLayout(g_schema)
-        self._lbl_schema_name = QLabel()
-        self._lbl_schema_ver = QLabel()
-        self._lbl_schema_id = QLabel()
-        schema_form.addRow("名称：", self._lbl_schema_name)
-        schema_form.addRow("版本：", self._lbl_schema_ver)
-        schema_form.addRow("内部标识：", self._lbl_schema_id)
-
-        # 受管文件
-        g_files = QGroupBox("本工具管理的文件")
-        files_form = QFormLayout(g_files)
-        for key, purpose in (("phrase", "个人词库"), ("schema", "输入方案"), ("symbols", "符号表")):
-            label = QLabel()
-            label.setWordWrap(True)
-            label.setProperty("role", "info")
-            self._managed_labels[key] = label
-            open_button = QPushButton("打开")
-            open_button.setFixedWidth(58)
-            open_button.setEnabled(False)
-            open_button.clicked.connect(lambda _=False, name=key: self._open_managed_file(name))
-            self._managed_open[key] = open_button
-            compatibility_name = {
-                "phrase": PHRASE_FILENAME,
-                "schema": SCHEMA_FILENAME,
-                "symbols": SYMBOLS_FILENAME,
-            }[key]
-            self._managed_labels[compatibility_name] = label
-            self._managed_open[compatibility_name] = open_button
-            row = QHBoxLayout()
-            row.addWidget(label, 1)
-            row.addWidget(open_button)
-            files_form.addRow(f"{purpose}：", row)
-
-        self._dictionary_catalog_label = QLabel()
-        self._dictionary_catalog_label.setWordWrap(True)
-        self._dictionary_catalog_label.setProperty("role", "info")
-        self._dictionary_catalog_button = QPushButton("管理")
-        self._dictionary_catalog_button.setFixedWidth(58)
-        self._dictionary_catalog_button.clicked.connect(
-            lambda: self._open_dictionary_center("all")
-        )
-        catalog_row = QHBoxLayout()
-        catalog_row.addWidget(self._dictionary_catalog_label, 1)
-        catalog_row.addWidget(self._dictionary_catalog_button)
-        files_form.addRow("当前方案词典：", catalog_row)
-
-        g_extensions = QGroupBox("其他词库（仅查看）")
-        extensions_form = QFormLayout(g_extensions)
-        for key, title in (
-            ("english", "英文输入文件"),
-            ("mixed", "中英混合用户词库"),
-            ("display", "显示边界"),
-        ):
-            label = QLabel()
-            label.setWordWrap(True)
-            label.setProperty("role", "info")
-            self._extension_labels[key] = label
-            open_button = QPushButton("打开")
-            open_button.setFixedWidth(58)
-            open_button.setEnabled(False)
-            open_button.clicked.connect(lambda _=False, name=key: self._open_extension_file(name))
-            self._extension_open[key] = open_button
-            row = QHBoxLayout()
-            row.addWidget(label, 1)
-            row.addWidget(open_button)
-            extensions_form.addRow(f"{title}：", row)
-
-        self._extension_catalog_label = QLabel()
-        self._extension_catalog_label.setWordWrap(True)
-        self._extension_catalog_label.setProperty("role", "info")
-        self._extension_catalog_button = QPushButton("查看")
-        self._extension_catalog_button.setFixedWidth(58)
-        self._extension_catalog_button.clicked.connect(
-            lambda: self._open_dictionary_center("extensions")
-        )
-        extension_catalog_row = QHBoxLayout()
-        extension_catalog_row.addWidget(self._extension_catalog_label, 1)
-        extension_catalog_row.addWidget(self._extension_catalog_button)
-        extensions_form.addRow("当前方案扩展词典：", extension_catalog_row)
-
-        g_library = QGroupBox("词库维护")
-        library_layout = QHBoxLayout(g_library)
-        self._btn_library_health = QPushButton("词库检查")
-        self._btn_library_health.setObjectName("Primary")
-        self._btn_library_health.setEnabled(self._health_opener is not None)
-        self._btn_library_health.clicked.connect(self._on_library_health)
-        library_layout.addWidget(QLabel("检查空值、权重、重复项和无效分组。"))
-        library_layout.addStretch(1)
-        library_layout.addWidget(self._btn_library_health)
-        return g_files, g_extensions, g_schema, g_library
 
     def _build_behavior_group(self) -> QGroupBox:
         g_behavior = QGroupBox("行为")
@@ -506,24 +403,6 @@ class SettingsWidget(QWidget):
         self._lbl_hotkey_status = QLabel()
         self._lbl_hotkey_status.setWordWrap(True)
         self._lbl_hotkey_status.hide()
-        self._pending_backup_settings: dict[str, object] = {}
-        self._backup_combo = ClickActivatedComboBox()
-        self._backup_combo.addItems([str(i) for i in range(1, 6)] + ["自定义…"])
-        self._backup_combo.currentTextChanged.connect(self._on_backup_changed)
-        self._cb_scheduled_backup = VisibleCheckBox("启用定期备份")
-        self._backup_interval = ClickActivatedSpinBox()
-        self._backup_interval.setRange(1, 365)
-        self._backup_interval.setFixedWidth(88)
-        self._cb_backup_cleanup = VisibleCheckBox("自动清理旧备份（保留最近份数）")
-        self._btn_backup_settings_save = QPushButton("保存备份设置")
-        self._btn_backup_settings_save.setObjectName("Primary")
-        self._btn_backup_settings_save.clicked.connect(self._save_backup_settings)
-        self._btn_backup_now = QPushButton("立即备份")
-        self._btn_backup_now.setObjectName("Primary")
-        self._cb_scheduled_backup.toggled.connect(self._on_scheduled_backup_toggled)
-        self._backup_interval.valueChanged.connect(self._on_backup_interval_changed)
-        self._cb_backup_cleanup.toggled.connect(self._on_backup_cleanup_toggled)
-        self._btn_backup_now.clicked.connect(self._on_backup_now)
         self._theme_cards: dict[str, ThemeOptionCard] = {}
         self._theme_selector = self._build_theme_selector()
         self._dev_controls_visible = (not getattr(sys, "frozen", False)) or bool(os.environ.get("RIME_CONFIG_TOOL_DEV"))
@@ -784,76 +663,6 @@ class SettingsWidget(QWidget):
             dialog.dispose()
             dialog.deleteLater()
 
-    def _build_backup_group(self) -> QGroupBox:
-        g_backup = QGroupBox("备份与恢复")
-        backup_form = QFormLayout(g_backup)
-        backup_path_row = QHBoxLayout()
-        self._backup_path = QLineEdit()
-        self._backup_path.setReadOnly(True)
-        self._btn_backup_browse = QPushButton("自定义…")
-        self._btn_backup_browse.clicked.connect(self._on_backup_browse)
-        self._btn_backup_default = QPushButton("使用默认")
-        self._btn_backup_default.clicked.connect(self._on_backup_default)
-        self._btn_backup_open = QPushButton("打开备份文件夹")
-        self._btn_backup_open.clicked.connect(self._open_backup_dir)
-        self._lbl_next_backup = QLabel()
-        self._lbl_next_backup.setProperty("role", "info")
-        backup_path_row.addWidget(self._backup_path, 1)
-        backup_path_row.addWidget(self._btn_backup_browse)
-        backup_path_row.addWidget(self._btn_backup_default)
-        backup_path_row.addWidget(self._btn_backup_open)
-        backup_form.addRow("备份路径：", backup_path_row)
-
-        self._restore_file = ClickActivatedComboBox()
-        self._refresh_restore_file_choices()
-        self._restore_version = ClickActivatedComboBox()
-        self._btn_restore = QPushButton("恢复所选备份")
-        self._btn_restore.setObjectName("Primary")
-        self._btn_restore.clicked.connect(self._on_restore_backup)
-        self._btn_restore_preview = QPushButton("恢复前比较")
-        self._btn_restore_preview.clicked.connect(self._preview_restore_backup)
-        self._restore_file.currentIndexChanged.connect(self._refresh_backup_versions)
-
-        backup_settings = QWidget(g_backup)
-        settings_grid = QGridLayout(backup_settings)
-        settings_grid.setContentsMargins(0, 0, 0, 0)
-        settings_grid.setHorizontalSpacing(9)
-        settings_grid.setVerticalSpacing(7)
-        action_width = 112
-        for button in (
-            self._btn_backup_settings_save, self._btn_backup_now,
-            self._btn_restore, self._btn_restore_preview,
-        ):
-            button.setFixedWidth(action_width)
-
-        settings_grid.addWidget(QLabel("保留份数："), 0, 0)
-        settings_grid.addWidget(self._backup_combo, 0, 1)
-        settings_grid.addWidget(self._cb_scheduled_backup, 0, 2)
-        settings_grid.addWidget(self._cb_backup_cleanup, 0, 3)
-        settings_grid.addWidget(self._btn_backup_settings_save, 0, 5)
-
-        settings_grid.addWidget(QLabel("恢复："), 1, 0)
-        settings_grid.addWidget(self._restore_file, 1, 1)
-        settings_grid.addWidget(self._restore_version, 1, 2, 1, 2)
-        settings_grid.addWidget(self._btn_restore_preview, 1, 4)
-        settings_grid.addWidget(self._btn_backup_now, 1, 5)
-
-        settings_grid.addWidget(QLabel("备份周期："), 2, 0)
-        settings_grid.addWidget(self._backup_interval, 2, 1)
-        settings_grid.addWidget(QLabel("天"), 2, 2)
-        self._lbl_next_backup.setContentsMargins(20, 0, 0, 0)
-        settings_grid.addWidget(self._lbl_next_backup, 2, 3, 1, 2)
-        settings_grid.addWidget(self._btn_restore, 2, 5)
-        settings_grid.setColumnStretch(3, 1)
-        backup_form.addRow(backup_settings)
-
-        self._lbl_backup_status = QLabel()
-        self._lbl_backup_status.setWordWrap(True)
-        self._lbl_backup_status.setProperty("role", "info")
-        self._lbl_backup_status.setVisible(False)
-        backup_form.addRow(self._lbl_backup_status)
-        return g_backup
-
     def _build_autostart_group(self) -> QGroupBox:
         g_start = QGroupBox("开机自启")
         s_form = QFormLayout(g_start)
@@ -894,16 +703,12 @@ class SettingsWidget(QWidget):
         outer.addWidget(page_header)
 
         g_rime = self._build_rime_group()
-        g_files, g_extensions, g_schema, g_library = (
-            self._build_dictionary_groups()
-        )
         g_behavior = self._build_behavior_group()
         g_theme = self._build_theme_group()
         if self._dev_controls_visible:
             g_rime.layout().addRow(self._cb_sandbox)
         g_diagnostics, g_github = self._build_diagnostics_groups()
         g_wanxiang_update = self._build_wanxiang_update_group()
-        g_backup = self._build_backup_group()
         g_start = self._build_autostart_group()
         self._sections = QTabWidget(self)
         self._sections.setObjectName("SettingsSections")
@@ -912,16 +717,7 @@ class SettingsWidget(QWidget):
             self._settings_section_page(g_behavior, g_theme, g_rime, g_start), "常规",
         )
         self._sections.addTab(
-            self._settings_section_page(
-                g_files, g_extensions, g_schema, g_library,
-            ),
-            "词典与文件",
-        )
-        self._sections.addTab(
-            self._settings_section_page(g_backup), "备份与恢复",
-        )
-        self._sections.addTab(
-            self._settings_section_page(g_diagnostics, g_wanxiang_update, g_github), "诊断与更新",
+            self._settings_section_page(g_wanxiang_update, g_github, g_diagnostics), "更新与诊断",
         )
         outer.addWidget(self._sections)
 
@@ -951,58 +747,18 @@ class SettingsWidget(QWidget):
 
     def refresh(self) -> None:
         self._rime_dir.setText(self._settings.rime_dir)
-        policy = self._scheme_backup_policy()
-        self._backup.keep = policy["backup_count"]
-        self._backup.auto_cleanup = bool(getattr(self._settings, "backup_auto_cleanup", True))
-        self._backup.backup_dir = getattr(self._settings, "backup_dir", "")
-        if getattr(sys, "frozen", False) and self._backup.using_default_backup_dir:
-            self._backup_path.setText(r"默认：用户文档\RIME 配置小工具\Backups")
-            self._backup_path.setToolTip(str(self._backup.backup_dir))
-        else:
-            self._backup_path.setText(str(self._backup.backup_dir))
-            self._backup_path.setToolTip("")
-        self._btn_backup_default.setEnabled(bool(getattr(self._settings, "backup_dir", "")))
-        self._refresh_restore_file_choices()
-        self._refresh_backup_versions()
         self._cb_autodeploy.setChecked(self._settings.auto_deploy)
         self._cb_hotkey.setChecked(self._settings.hotkey_enabled)
         self._hotkey_seq.setKeySequence(QKeySequence(self._settings.hotkey_combo))
 
-        # #6 部署器路径自动回填：探测到则写回设置并刷新输入框
-        if not self._settings.deployer_path and self._deploy.deployer_path:
-            self._settings.deployer_path = self._deploy.deployer_path
         self._deploy_path.setText(self._settings.deployer_path)
-
-        # #7 备份份数下拉定位（1~5 直接选中；其余记为自定义）
-        bc = policy["backup_count"]
-        idx = self._backup_combo.findText(str(bc))
-        if idx >= 0:
-            self._backup_combo.setCurrentIndex(idx)
-        else:
-            self._backup_combo.setCurrentText("自定义…")
+        self._deploy_path.setPlaceholderText(self._deploy.deployer_path or "未发现可用部署器")
 
         self._cb_sandbox.blockSignals(True)
         try:
             self._cb_sandbox.setChecked(self._settings.sandbox_mode)
         finally:
             self._cb_sandbox.blockSignals(False)
-        self._pending_backup_settings = {
-            "backup_count": policy["backup_count"],
-            "scheduled_backup_enabled": bool(getattr(self._settings, "scheduled_backup_enabled", False)),
-            "backup_interval_days": max(1, min(365, int(getattr(self._settings, "backup_interval_days", 7)))),
-            "backup_auto_cleanup": bool(getattr(self._settings, "backup_auto_cleanup", True)),
-        }
-        for control, value in (
-            (self._cb_scheduled_backup, self._pending_backup_settings["scheduled_backup_enabled"]),
-            (self._backup_interval, self._pending_backup_settings["backup_interval_days"]),
-            (self._cb_backup_cleanup, self._pending_backup_settings["backup_auto_cleanup"]),
-        ):
-            control.blockSignals(True)
-            try:
-                control.setChecked(value) if isinstance(control, QCheckBox) else control.setValue(value)
-            finally:
-                control.blockSignals(False)
-        self._refresh_next_backup_label()
         # Refreshing a persisted checkbox must not invoke its system action.
         self.sync_autostart_state()
 
@@ -1016,7 +772,6 @@ class SettingsWidget(QWidget):
         self._refresh_wanxiang_recovery_status()
 
         self._refresh_schema_info()
-        self._schedule_dictionary_refresh()
         self._refresh_managed_files()
 
         # 部署可用性；沙盒模式下禁止触发真实部署。
@@ -1032,13 +787,17 @@ class SettingsWidget(QWidget):
 
     def _refresh_schema_info(self) -> None:
         repo = self._schema_repo
-        self._lbl_schema_name.setText(repo.schema_name() if repo else "")
-        self._lbl_schema_ver.setText(repo.schema_version() if repo else "")
-        self._lbl_schema_id.setText(repo.schema_id() if repo else "")
+        if not repo:
+            self._lbl_schema_summary.setText("未识别当前输入方案")
+            return
+        name = repo.schema_name() or ""
+        schema_id = repo.schema_id() or ""
+        version = repo.schema_version() or ""
+        parts = [part for part in (name, f"({schema_id})" if schema_id else "", f"v{version}" if version else "") if part]
+        self._lbl_schema_summary.setText(" ".join(parts) or "未识别当前输入方案")
 
     def _refresh_managed_files(self) -> None:
         base = self._active_rime_dir()
-        mode = "沙盒副本" if self._settings.sandbox_mode else "真实目录"
         managed = self._managed_scheme_files()
         mapping = {
             "phrase": managed.phrase_filename,
@@ -1047,13 +806,19 @@ class SettingsWidget(QWidget):
         }
         for key, filename in mapping.items():
             file_path = base / filename if base else Path(filename)
-            label = self._managed_labels[key]
-            label.setText(self._file_summary(file_path, mode))
-            self._managed_open[key].setEnabled(file_path.is_file())
+            button = self._managed_open[key]
+            button.setEnabled(file_path.is_file())
+            button.setToolTip(str(file_path) if base else filename)
+        self._btn_open_rime_dir.setEnabled(base is not None and base.is_dir())
 
     def _open_path(self, path: Path) -> None:
-        if path.is_file():
+        if path.is_file() or path.is_dir():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+
+    def _open_active_rime_dir(self) -> None:
+        base = self._active_rime_dir()
+        if base and base.is_dir():
+            self._open_path(base)
 
     def _open_managed_file(self, key: str) -> None:
         base = self._active_rime_dir()
@@ -1066,149 +831,15 @@ class SettingsWidget(QWidget):
         if base:
             self._open_path(base / filename)
 
-    def _open_dictionary_center(self, scope: str) -> None:
-        if self._dictionary_center_opener is not None:
-            self._dictionary_center_opener(scope)
-
-    def _open_extension_file(self, key: str) -> None:
-        path = self._extension_paths.get(key)
-        if path:
-            self._open_path(path)
-
-    def _schedule_dictionary_refresh(self) -> None:
-        base = self._active_rime_dir()
-        key = self._dictionary_signature(base)
-        if key == self._dictionary_refresh_key:
-            return
-        self._dictionary_refresh_key = key
-        self._dictionary_generation += 1
-        generation = self._dictionary_generation
-        self._dictionary_catalog_label.setText("正在后台读取当前方案词典…")
-        self._extension_catalog_label.setText("正在后台读取扩展词典…")
-        self._dictionary_catalog_button.setEnabled(False)
-        self._extension_catalog_button.setEnabled(False)
-        self._dictionary_poll.start()
-
-        def deliver(snapshot, error) -> None:
-            self._dictionary_results.put((
-                generation,
-                snapshot if error is None else None,
-                "" if error is None else str(error),
-            ))
-
-        if self._data_engine_client is not None:
-            self._data_engine_client.request_latest(
-                "dictionary_snapshot", {"rime_dir": str(base or "")}, deliver,
-            )
-            return
-
-        def work() -> None:
-            try:
-                snapshot = self._build_dictionary_snapshot(base)
-                self._dictionary_results.put((generation, snapshot, ""))
-            except Exception as exc:
-                self._dictionary_results.put((generation, None, str(exc)))
-
-        threading.Thread(
-            target=work, daemon=True, name="settings-dictionary-catalog",
-        ).start()
-
-    def _drain_dictionary_results(self) -> None:
-        latest = None
-        while True:
-            try:
-                latest = self._dictionary_results.get_nowait()
-            except queue.Empty:
-                break
-        if latest is None:
-            return
-        generation, snapshot, error = latest
-        if generation != self._dictionary_generation:
-            return
-        self._dictionary_poll.stop()
-        if snapshot is None:
-            message = f"词典信息读取失败：{error}"
-            self._dictionary_catalog_label.setText(message)
-            self._extension_catalog_label.setText(message)
-            return
-        self._apply_dictionary_snapshot(snapshot)
-
-    @staticmethod
-    def _dictionary_signature(base: Path | None) -> tuple:
-        return dictionary_catalog_signature(base)
-
-    @staticmethod
-    def _build_dictionary_snapshot(base: Path | None) -> dict:
-        return dictionary_catalog_snapshot(base)
-
-    def _apply_dictionary_snapshot(self, snapshot: dict) -> None:
-        schemes = tuple(snapshot["schemes"])
-        catalogs = snapshot["catalogs"]
-        enabled = bool(schemes and self._dictionary_center_opener is not None)
-        self._dictionary_catalog_button.setEnabled(enabled)
-        self._extension_catalog_button.setEnabled(enabled)
-        if not schemes:
-            message = "未识别当前启用方案；不会混合显示其他已安装词库。"
-            self._dictionary_catalog_label.setText(message)
-            self._extension_catalog_label.setText(message)
-        elif len(schemes) == 1:
-            scheme_id = schemes[0]
-            catalog = catalogs[scheme_id]
-            name = scheme_title(scheme_id)
-            self._dictionary_catalog_label.setText(
-                f"当前方案：{name} · {catalog['total']} 个词典文件或入口"
-            )
-            self._extension_catalog_label.setText(
-                f"当前方案：{name} · {catalog['extensions']} 个扩展/个人/学习词典"
-            )
-        else:
-            names = "、".join(scheme_title(item) for item in schemes)
-            self._dictionary_catalog_label.setText(
-                f"已启用多个方案：{names}；打开后单独选择，绝不混合。"
-            )
-            self._extension_catalog_label.setText(
-                "已启用多个方案；打开后按方案查看扩展词典。"
-            )
-
-        for key, paths in snapshot["extensions"].items():
-            if not paths:
-                self._extension_paths.pop(key, None)
-                self._extension_labels[key].setText("未找到")
-                self._extension_open[key].setEnabled(False)
-                continue
-            first_path = Path(paths[0])
-            self._extension_paths[key] = first_path
-            self._extension_open[key].setEnabled(True)
-            suffix = f" 等 {len(paths)} 个文件" if len(paths) > 1 else ""
-            self._extension_labels[key].setText(
-                f"已检测 · 只读{suffix}\n{first_path}"
-            )
-
     def _active_rime_dir(self) -> Path | None:
+        validator = getattr(self._settings, "is_rime_dir_valid", None)
+        if callable(validator) and not validator():
+            return None
         if not self._settings.rime_dir:
             return None
         if self._settings.sandbox_mode:
             return user_config_dir() / "sandbox"
         return Path(self._settings.rime_dir)
-
-    @staticmethod
-    def _file_summary(path: Path, mode: str) -> str:
-        if path.is_file():
-            stat = path.stat()
-            modified = datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M")
-            size = SettingsWidget._format_size(stat.st_size)
-            state = f"存在 · {size} · {modified}"
-        else:
-            state = "未找到"
-        return f"{state}\n{mode}：{path}"
-
-    @staticmethod
-    def _format_size(size: int) -> str:
-        if size < 1024:
-            return f"{size} B"
-        if size < 1024 * 1024:
-            return f"{size / 1024:.1f} KB"
-        return f"{size / 1024 / 1024:.1f} MB"
 
     # ------------------------------------------------------------------ #
     def _on_hotkey_apply(self) -> None:
@@ -1249,132 +880,8 @@ class SettingsWidget(QWidget):
         self._set_theme_cards(theme)
         self.themeChanged.emit(theme)  # type: ignore
 
-    def _refresh_next_backup_label(self) -> None:
-        pending = self._pending_backup_settings
-        if not pending.get("scheduled_backup_enabled", False):
-            self._lbl_next_backup.setText("定期备份未启用")
-            return
-        interval = max(1, int(pending.get("backup_interval_days", 7)))
-        try:
-            policy = self._scheme_backup_policy()
-            base = datetime.fromisoformat(str(policy.get("last_backup_at", "")))
-        except ValueError:
-            base = datetime.now()
-        self._lbl_next_backup.setText("预计下次备份日期：" + (base + timedelta(days=interval)).strftime("%Y-%m-%d"))
-
-    def _open_backup_dir(self) -> None:
-        directory = self._backup.backup_dir
-        directory.mkdir(parents=True, exist_ok=True)
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(directory)))
-
     def _open_project_document(self, relative: str) -> None:
         QDesktopServices.openUrl(QUrl(REPOSITORY_URL.rstrip("/") + "/blob/main/" + relative))
-
-    def _on_backup_changed(self, text: str) -> None:
-        if text == "自定义…":
-            from PySide6.QtWidgets import QInputDialog
-
-            val, ok = QInputDialog.getInt(
-                self, "备份保留份数", "输入 1~365：",
-                int(self._pending_backup_settings.get("backup_count", self._settings.backup_count)), 1, 365)
-            if ok:
-                self._pending_backup_settings["backup_count"] = val
-            self._backup_combo.blockSignals(True)
-            self._backup_combo.setCurrentText(str(self._pending_backup_settings.get("backup_count", self._settings.backup_count)))
-            self._backup_combo.blockSignals(False)
-            return
-        try:
-            self._pending_backup_settings["backup_count"] = int(text)
-        except ValueError:
-            return
-
-    def _on_scheduled_backup_toggled(self, enabled: bool) -> None:
-        self._pending_backup_settings["scheduled_backup_enabled"] = enabled
-        self._refresh_next_backup_label()
-
-    def _on_backup_interval_changed(self, value: int) -> None:
-        self._pending_backup_settings["backup_interval_days"] = value
-        self._refresh_next_backup_label()
-
-    def _on_backup_cleanup_toggled(self, enabled: bool) -> None:
-        self._pending_backup_settings["backup_auto_cleanup"] = enabled
-
-    def _save_backup_settings(self) -> None:
-        pending = self._pending_backup_settings
-        for key in ("scheduled_backup_enabled", "backup_interval_days", "backup_auto_cleanup"):
-            self._settings.set(key, pending[key])
-        self._set_scheme_backup_policy(backup_count=pending["backup_count"])
-        self._backup.keep = int(pending["backup_count"])
-        self._backup.auto_cleanup = bool(pending["backup_auto_cleanup"])
-        self._lbl_backup_status.setProperty("role", "success")
-        self._lbl_backup_status.setVisible(True)
-        self._lbl_backup_status.setText(
-            "备份设置已保存："
-            + (f"每 {pending['backup_interval_days']} 天定期备份。" if pending["scheduled_backup_enabled"] else "已关闭定期备份。")
-        )
-        self._refresh_next_backup_label()
-
-    def perform_managed_backup(self, scheduled: bool = False) -> tuple[bool, str]:
-        """Back up every file managed by this app, including display metadata."""
-        resolution = self._scheme_resolution()
-        if resolution is not None and not resolution.writable:
-            message = f"备份已停止：{resolution.reason}。"
-            self._lbl_backup_status.setProperty("role", "error")
-            self._lbl_backup_status.setVisible(True)
-            self._lbl_backup_status.setText(message)
-            return False, message
-        schema_id = self._current_schema_id()
-        policy = self._scheme_backup_policy()
-        self._backup.keep = policy["backup_count"]
-        self._backup.auto_cleanup = bool(getattr(self._settings, "backup_auto_cleanup", True))
-        files = list(self._managed_scheme_files().backup_files())
-        report = self._backup.backup_files_report(files)
-        saved = sum(path is not None for path in report.saved.values())
-        removed = len(report.removed)
-        if not saved:
-            message = "当前输入方案没有可备份的文件，未创建备份。"
-            self._lbl_backup_status.setProperty("role", "warning")
-            self._lbl_backup_status.setVisible(True)
-            self._lbl_backup_status.setText(message)
-            return False, message
-        now = datetime.now().isoformat(timespec="seconds")
-        self._set_scheme_backup_policy(last_backup_at=now)
-        message = f"已备份当前输入方案的 {saved} 个文件。"
-        if removed:
-            message += f"已清理 {removed} 份旧备份。"
-        elif self._backup.auto_cleanup:
-            message += "无需清理旧备份。"
-        else:
-            message += "未启用旧备份清理。"
-        self._lbl_backup_status.setProperty("role", "success" if saved else "warning")
-        self._lbl_backup_status.setVisible(True)
-        self._lbl_backup_status.setText(message if not scheduled else f"定期备份：{message}")
-        self._refresh_backup_versions(force=True)
-        self._refresh_next_backup_label()
-        return True, message
-
-    def _refresh_restore_file_choices(self) -> None:
-        if not hasattr(self, "_restore_file"):
-            return
-        managed = self._managed_scheme_files()
-        previous = self._restore_file.currentData()
-        choices = (
-            (managed.phrase_filename, "个人词库"),
-            (managed.group_filename, "词库分组"),
-            (managed.schema_filename, "输入方案"),
-            (managed.symbols_filename, "符号表"),
-            (managed.display_filename, "拼音显示"),
-        )
-        self._restore_file.blockSignals(True)
-        self._restore_file.clear()
-        for filename, purpose in choices:
-            self._restore_file.addItem(purpose, filename)
-        index = self._restore_file.findData(previous)
-        self._restore_file.setCurrentIndex(max(0, index))
-        self._restore_file.blockSignals(False)
-
-    def _on_backup_now(self) -> None:
-        self.perform_managed_backup()
 
     def _on_check_update(self) -> None:
         self._btn_check_update.setEnabled(False)
@@ -1728,100 +1235,6 @@ class SettingsWidget(QWidget):
             self._deploy_path.setText(p)
             self._on_deploy_path_changed()
 
-    # ------------------------------------------------------------------ #
-    def _refresh_backup_versions(self, _index: int = -1, force: bool = False) -> None:
-        filename = self._restore_file.currentData()
-        try:
-            modified = self._backup.backup_dir.stat().st_mtime_ns
-        except OSError:
-            modified = 0
-        signature = (str(filename or ""), str(self._backup.backup_dir), modified)
-        if not force and signature == self._backup_versions_signature:
-            return
-        self._backup_versions_signature = signature
-        self._restore_version.clear()
-        if not filename:
-            self._btn_restore.setEnabled(False)
-            self._btn_restore_preview.setEnabled(False)
-            return
-        for path in self._backup.list_backups(str(filename)):
-            self._restore_version.addItem(path.name, str(path))
-        available = self._restore_version.count() > 0
-        self._btn_restore.setEnabled(available)
-        self._btn_restore_preview.setEnabled(available)
-
-    def _on_backup_browse(self) -> None:
-        from PySide6.QtWidgets import QFileDialog
-
-        directory = QFileDialog.getExistingDirectory(
-            self, "选择备份目录", str(self._backup.backup_dir)
-        )
-        if directory:
-            self._settings.set("backup_dir", directory)
-            self._backup.backup_dir = directory
-            self.refresh()
-
-    def _on_backup_default(self) -> None:
-        self._settings.set("backup_dir", "")
-        self._backup.backup_dir = ""
-        self.refresh()
-
-    def _on_restore_backup(self) -> None:
-        filename = str(self._restore_file.currentData() or "")
-        backup_path = str(self._restore_version.currentData() or "")
-        if not filename or not backup_path:
-            return
-        answer = QMessageBox.question(
-            self, "恢复备份",
-            f"将用所选备份覆盖 {filename}。恢复前会先备份当前文件，是否继续？",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
-            return
-        companion_backup = None
-        phrase_filename = self._managed_scheme_files().phrase_filename
-        display_filename = self._managed_scheme_files().display_filename
-        if filename == phrase_filename:
-            try:
-                selected_mtime = Path(backup_path).stat().st_mtime
-                candidates = self._backup.list_backups(display_filename)
-                if candidates:
-                    nearest = min(
-                        candidates,
-                        key=lambda path: abs(path.stat().st_mtime - selected_mtime),
-                    )
-                    if abs(nearest.stat().st_mtime - selected_mtime) <= 5:
-                        companion_backup = nearest
-            except OSError:
-                companion_backup = None
-        self._backup.backup(filename)
-        if filename == phrase_filename:
-            self._backup.backup(display_filename)
-        ok = self._backup.restore(backup_path, filename)
-        if ok and companion_backup is not None:
-            self._backup.restore(str(companion_backup), display_filename)
-        if ok:
-            self._lbl_backup_status.setVisible(True)
-            self._lbl_backup_status.setText(f"已恢复：{filename}")
-            self.rimeDirChanged.emit(self._settings.rime_dir)
-            self._refresh_backup_versions(force=True)
-        else:
-            self._lbl_backup_status.setVisible(True)
-            self._lbl_backup_status.setText("恢复失败：备份文件不存在或无法读取。")
-
-    def _preview_restore_backup(self) -> None:
-        filename = str(self._restore_file.currentData() or "")
-        backup_value = str(self._restore_version.currentData() or "")
-        if not filename or not backup_value:
-            return
-        current = Path(self._settings.rime_dir) / filename
-        backup = Path(backup_value)
-        try:
-            RestorePreviewDialog(current, backup, filename, self).exec()
-        except OSError as exc:
-            QMessageBox.warning(self, "无法比较", str(exc))
-
     def _on_browse(self) -> None:
         from PySide6.QtWidgets import QFileDialog
 
@@ -1844,7 +1257,8 @@ class SettingsWidget(QWidget):
             self._rime_dir.setText(self._settings.rime_dir)
             self._rime_dir.setReadOnly(True)
             return
-        if value == self._settings.rime_dir:
+        validator = getattr(self._settings, "is_rime_dir_valid", lambda: True)
+        if value == self._settings.rime_dir and validator():
             self._rime_dir.setReadOnly(True)
             return
         self._settings.rime_dir = value
@@ -1855,13 +1269,24 @@ class SettingsWidget(QWidget):
         from src.config.rime_path_detector import RimePathDetector
 
         # 同时探测 Rime 目录 + 部署器路径（同属部署功能）
-        detected = RimePathDetector().detect()
+        candidates = RimePathDetector().candidates()
+        detected = candidates[0] if len(candidates) == 1 else None
+        if len(candidates) > 1:
+            from PySide6.QtWidgets import QInputDialog
+            selected, ok = QInputDialog.getItem(
+                self, "选择 Rime 目录", "发现多个有效目录，请确认本次维护目标：",
+                candidates, 0, False,
+            )
+            if not ok:
+                return
+            detected = selected
+        if not detected:
+            self._lbl_deploy.setText("未发现可用 Rime 目录；原设置保留，请手动选择。")
+            return
         if detected:
             self._settings.rime_dir = detected
             self._rime_dir.setText(detected)
         self._deploy.redetect()
-        if self._deploy.deployer_path:
-            self._settings.deployer_path = self._deploy.deployer_path
         self._on_rime_dir_changed()
         self.refresh()
 

@@ -14,11 +14,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+from functools import wraps
 from typing import List, Optional, Tuple
 
 from PySide6.QtCore import QTimer, Qt, Signal
 from PySide6.QtWidgets import (
     QApplication,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QInputDialog,
@@ -39,15 +41,19 @@ from src.service.classification_service import ClassificationService
 from src.service.deploy_service import DeployService
 from src.service.deploy_coordinator import AsyncDeployCoordinator
 from src.service.group_service import GroupService
-from src.service.library_tools import MetadataStore, health_check
+from src.service.library_tools import (
+    MetadataStore,
+    health_check,
+    input_environment_health_check,
+)
 from src.service.pinyin_service import PinyinService
 from src.service.pinyin_display_store import PinyinDisplayStore
 from src.service.phrase_bundle_writer import PhraseBundleWriter
 from src.service.managed_files import known_managed_schemes, resolve_active_scheme
-from src.service.system_dictionary_index import SystemDictionaryIndex
+from src.service.vnext_dictionary_index import VNextDictionaryIndex
 from src.service.wanxiang_import import DirectSchemeImportService, WanxiangImportService
 from src.service.file_transaction import TransactionalFileWriter
-from src.service.file_transaction import FileChange, capture_revision
+from src.service.file_transaction import FileChange, FileTransactionConflict, capture_revision
 from src.settings import Settings
 from src.ui.click_activated_combo import ClickActivatedComboBox
 from src.ui.delete_confirm_dialog import confirm_delete
@@ -72,12 +78,27 @@ from src.ui.phrase_table import (
 from src.ui.search_bar import SearchBar
 
 
+def _guard_write_action(action):
+    """Translate slot failures into the same visible, retryable save feedback."""
+    @wraps(action)
+    def guarded(self, *args, **kwargs):
+        try:
+            return action(self, *args, **kwargs)
+        except Exception as exc:
+            self._mark_dirty()
+            self._status.setProperty("role", "error")
+            self._status.setText(f"保存失败，未保存修改已保留：{exc}")
+            self.editCompleted.emit(False, self._status.text())
+    return guarded
+
+
 class PhraseManager(QWidget):
     """词库管理页容器。"""
 
     favoriteCompleted = Signal(bool, str)
     editCompleted = Signal(bool, str)
     manualDeploymentCompleted = Signal(bool, str)
+    autoDeploymentCompleted = Signal(bool, str)
 
     PHRASE_FILE = "custom_phrase.txt"
     MIN_WEIGHT = 1
@@ -87,7 +108,7 @@ class PhraseManager(QWidget):
                  backup: BackupService, settings: Settings,
                  deploy: DeployService,
                  pinyin: PinyinService | None = None,
-                 system_dictionary_index: SystemDictionaryIndex | None = None,
+                 system_dictionary_index: VNextDictionaryIndex | None = None,
                  rime_preview_service=None,
                  metadata_store: MetadataStore | None = None,
                  parent: QWidget | None = None,
@@ -128,6 +149,12 @@ class PhraseManager(QWidget):
         self._batch_mode = False             # 批量选择模式（默认关闭，隐藏选择列）
         self._deploy_coordinator = AsyncDeployCoordinator(deploy)
         self._manual_deploy_requested = False
+        self._save_generation = 0
+        self._deploy_generation = 0
+        self._environment_generation = 0
+        self._deploy_environment = 0
+        self._saved_apply_status = ""
+        self._deploy_file_version = None
         self._deploy_poll = QTimer(self)
         self._deploy_poll.setInterval(100)
         self._deploy_poll.timeout.connect(self._drain_deploy_results)
@@ -250,6 +277,27 @@ class PhraseManager(QWidget):
         command_layout.addWidget(self._btn_tools)
         command_layout.addWidget(self._btn_batch_select)
         root.addWidget(command_bar)
+
+        self._pending_deploy_banner = QFrame(self)
+        self._pending_deploy_banner.setObjectName("PendingDeployBanner")
+        banner_layout = QHBoxLayout(self._pending_deploy_banner)
+        banner_layout.setContentsMargins(12, 7, 10, 7)
+        banner_layout.setSpacing(8)
+        self._pending_deploy_label = QLabel(
+            "词库已保存，尚未部署生效。", self._pending_deploy_banner
+        )
+        self._pending_deploy_label.setWordWrap(True)
+        self._btn_pending_deploy = QPushButton("立即重新部署", self._pending_deploy_banner)
+        self._btn_pending_deploy.setObjectName("Primary")
+        self._btn_pending_deploy.clicked.connect(lambda: self.request_manual_deploy())
+        self._btn_pending_deploy_close = QPushButton("稍后", self._pending_deploy_banner)
+        self._btn_pending_deploy_close.setObjectName("TertiaryAction")
+        self._btn_pending_deploy_close.clicked.connect(self.clear_deploy_needed)
+        banner_layout.addWidget(self._pending_deploy_label, 1)
+        banner_layout.addWidget(self._btn_pending_deploy)
+        banner_layout.addWidget(self._btn_pending_deploy_close)
+        self._pending_deploy_banner.hide()
+        root.addWidget(self._pending_deploy_banner)
 
         # 批量动作只有进入批量模式后出现，避免与日常动作竞争注意力。
         self._batch_bar = QWidget(self)
@@ -552,9 +600,9 @@ class PhraseManager(QWidget):
     def _on_save(self) -> None:
         if not self._dirty:
             return
-        self._persist_backup()
-        self._display_store.prune(self._repo.all())
         try:
+            self._persist_backup()
+            self._display_store.prune(self._repo.all())
             self._save_phrase_bundle()
         except Exception as exc:
             self._mark_dirty()
@@ -588,21 +636,26 @@ class PhraseManager(QWidget):
 
         分组 sidecar 批量保存一次，避免逐条写盘拖慢启动/大批量操作。
         """
-        changed = 0
+        changes = []
         for p in self._repo.all():
             cur = self._groups.get_entry_group(p.text, p.code)
             if only_ungrouped and cur:
                 continue
             target = ClassificationService.classify(p.text)
             if target != cur:
-                self._groups.set_entry_group(p.text, p.code, target, save=False)
-                changed += 1
+                changes.append((p.text, p.code, target))
+        if changes:
+            self._persist_backup()
+        for text, code, target in changes:
+            self._groups.set_entry_group(text, code, target, save=False)
+        changed = len(changes)
         if changed:
             self._save_phrase_bundle(
                 include_phrase=False, include_display=False,
             )
         return changed
 
+    @_guard_write_action
     def _on_auto_group(self) -> None:
         """按钮：仅对未分组条目分组。"""
         try:
@@ -619,6 +672,7 @@ class PhraseManager(QWidget):
         self._group_panel.refresh()
         self.refresh(force=True)
 
+    @_guard_write_action
     def _maybe_first_run_auto_group(self) -> None:
         if self._settings.auto_group_done:
             return
@@ -683,6 +737,7 @@ class PhraseManager(QWidget):
             self._btn_select_all.setText("全选")
             self._status.setText("已退出批量选择。")
 
+    @_guard_write_action
     def _on_batch_group(self) -> None:
         keys = self._checked_keys()
         if not keys:
@@ -708,6 +763,7 @@ class PhraseManager(QWidget):
         self._status.setText(f"已将 {len(keys)} 条调整为「{group}」。")
         self.editCompleted.emit(True, self._status.text())
 
+    @_guard_write_action
     def _on_batch_delete(self) -> None:
         keys = self._checked_keys()
         if not keys:
@@ -731,11 +787,12 @@ class PhraseManager(QWidget):
         self._schedule_deploy()
         self._exit_batch_mode()
         self.refresh(force=True)
-        self._status.setText(f"已删除 {len(keys)} 条。")
+        self._status.setText(self._saved_message(f"已删除 {len(keys)} 条。"))
 
     # ------------------------------------------------------------------ #
     # 单条删除（保留确认）
     # ------------------------------------------------------------------ #
+    @_guard_write_action
     def _on_delete(self, phrase: Phrase) -> None:
         siblings = [item for item in self._repo.all() if item.text == phrase.text]
         if len(siblings) == 1:
@@ -763,6 +820,7 @@ class PhraseManager(QWidget):
         self.refresh(force=True)
         codes = "、".join(item.code for item in selected)
         message = f"已删除「{phrase.text}」的 {len(selected)} 个编码：{codes}。"
+        message = self._saved_message(message)
         self._status.setProperty("role", "success")
         self._status.setText(message)
         self.editCompleted.emit(True, message)
@@ -898,6 +956,7 @@ class PhraseManager(QWidget):
             code_alphabet=self._code_alphabet,
         ).exec()
 
+    @_guard_write_action
     def _apply_duplicate_group(self, original: list[Phrase], entries: list[Phrase]) -> None:
         if not entries:
             QMessageBox.warning(self, "未保存", "至少保留一条有效编码。")
@@ -927,6 +986,7 @@ class PhraseManager(QWidget):
         self._group_panel.refresh()
         self._schedule_deploy()
         message = f"已集中保存 {len(entries)} 条重码项目。"
+        message = self._saved_message(message)
         self._status.setProperty("role", "success")
         self._status.setText(message)
         self.editCompleted.emit(True, message)
@@ -956,8 +1016,13 @@ class PhraseManager(QWidget):
 
     def open_health_check(self) -> None:
         phrases = self._repo.all()
+        issues = health_check(phrases, self._groups)
+        rime_dir = self._repo.path.parent
+        resolution = resolve_active_scheme(rime_dir) if rime_dir.is_dir() else None
+        schema_id = resolution.schema_id if resolution else ""
+        issues.extend(input_environment_health_check(rime_dir, schema_id))
         LibraryHealthDialog(
-            phrases, health_check(phrases, self._groups),
+            phrases, issues,
             self._open_health_result, self,
             self._display_store.editor_display_for,
         ).exec()
@@ -1013,7 +1078,7 @@ class PhraseManager(QWidget):
             self.refresh(force=True)
             self._group_panel.refresh()
             self._schedule_deploy()
-            self._status.setText("历史版本已恢复，并已保留回滚前的备份。")
+            self._status.setText(self._saved_message("历史版本已恢复，并已保留回滚前的备份。"))
             return True
         except Exception as exc:
             QMessageBox.warning(self, "无法回滚", str(exc))
@@ -1176,6 +1241,7 @@ class PhraseManager(QWidget):
         self._record_history("快速调节", "保存字词候选顺序调整")
         self._schedule_deploy()
         message = "快速调节的全部修改已统一保存，并按设置处理部署。"
+        message = self._saved_message(message)
         self._status.setProperty("role", "success")
         self._status.setText(message)
         self.editCompleted.emit(True, message)
@@ -1200,6 +1266,7 @@ class PhraseManager(QWidget):
                 self._apply_multiple_codes(vals)
                 codes = [raw_code(str(vals.get("code", "")))] + [raw_code(code) for code in vals.get("additional_codes", [])]
                 message = f"已保存「{vals['text']}」：" + "、".join(dict.fromkeys(code for code in codes if code)) + "。"
+                message = self._saved_message(message)
                 self._status.setProperty("role", "success")
                 self._status.setText(message)
                 self.editCompleted.emit(True, message)
@@ -1251,6 +1318,8 @@ class PhraseManager(QWidget):
             self._status.setText(message)
             self.refresh(force=True)
             self._schedule_deploy()
+            message = self._saved_message(message)
+            self._status.setText(message)
             self.editCompleted.emit(True, message)
         except Exception as exc:
             message = f"保存多个编码失败：{exc}"
@@ -1437,10 +1506,13 @@ class PhraseManager(QWidget):
 
     def reattach(self, repo: PhraseRepo, groups: GroupService,
                  backup: BackupService,
-                 system_dictionary_index: SystemDictionaryIndex | None = None,
+                 system_dictionary_index: VNextDictionaryIndex | None = None,
                  rime_preview_service=None, metadata_store: MetadataStore | None = None,
                  code_alphabet: str = "") -> None:
         """Reconnect sidecars and views after Rime directory or sandbox changes."""
+        self._environment_generation += 1
+        self._auto_deploy_timer.stop()
+        self._deploy_coordinator.pending = False
         self._repo = repo
         self._groups = groups
         self._backup = backup
@@ -1462,6 +1534,7 @@ class PhraseManager(QWidget):
         self._visibility_key = None
         self._clear_dirty()
         self.refresh_scheme_status()
+        self.clear_deploy_needed()
         self.refresh(force=True)
 
     def dispose(self) -> None:
@@ -1469,29 +1542,61 @@ class PhraseManager(QWidget):
         self._auto_deploy_timer.stop()
         self._deploy_poll.stop()
 
+    def mark_deploy_needed(self, reason: str = "词库已保存，尚未部署生效。") -> None:
+        if self._settings.sandbox_mode:
+            self._pending_deploy_label.setText("已保存到沙盒副本；沙盒模式下不触发真实部署。")
+            self._btn_pending_deploy.setEnabled(False)
+            self._btn_pending_deploy.setToolTip("沙盒模式下禁止触发真实部署")
+        elif not self._deploy.available:
+            self._pending_deploy_label.setText(f"{reason} 未找到 WeaselDeployer.exe，请右键小狼毫托盘重新部署。")
+            self._btn_pending_deploy.setEnabled(False)
+            self._btn_pending_deploy.setToolTip("未找到 WeaselDeployer.exe")
+        else:
+            self._pending_deploy_label.setText(reason)
+            self._btn_pending_deploy.setEnabled(True)
+            self._btn_pending_deploy.setToolTip("立即调用小狼毫重新部署使修改生效")
+        self._pending_deploy_banner.show()
+
+    def clear_deploy_needed(self) -> None:
+        self._pending_deploy_banner.hide()
+
     def _schedule_deploy(self) -> None:
         """将自动部署移出保存和刷新主路径，避免阻塞界面。"""
+        self._save_generation += 1
         if self._settings.sandbox_mode:
             if self._rime_preview_service is not None:
                 self._rime_preview_service.mark_waiting_for_deploy()
-            self._status.setText("已保存到沙盒副本。")
+            self._saved_apply_status = "已保存到沙盒副本；未应用到真实输入法。"
+            self._status.setText(self._saved_apply_status)
             return
         if not self._settings.auto_deploy:
             if self._rime_preview_service is not None:
                 self._rime_preview_service.mark_waiting_for_deploy()
-            self._status.setText("已保存。未开启自动部署。")
+            self._saved_apply_status = "已保存，尚未应用。未开启自动部署。"
+            self._status.setText(self._saved_apply_status)
+            self.mark_deploy_needed("词库已保存，尚未部署生效（当前未开启自动部署）。")
             return
         if self._rime_preview_service is not None:
             self._rime_preview_service.mark_waiting_for_deploy()
+        if self._deploy_coordinator.running:
+            self._deploy_coordinator.pending = True
         self._auto_deploy_timer.start()
-        self._status.setText("已保存。正在合并连续修改，随后自动部署…")
+        self._saved_apply_status = "已保存。正在合并连续修改，随后自动部署…"
+        self._status.setText(self._saved_apply_status)
+
+    def _saved_message(self, detail: str) -> str:
+        return f"{detail} {self._saved_apply_status}".strip()
 
     def _start_auto_deploy(self) -> None:
         """Deploy once after a short quiet period shared by consecutive saves."""
+        version = self._deployment_file_version() if not self._deploy_coordinator.running else None
         if not self._deploy_coordinator.request():
             self._status.setText("已保存。部署任务正在进行。")
             self._deploy_poll.start()
             return
+        self._deploy_generation = self._save_generation
+        self._deploy_environment = self._environment_generation
+        self._deploy_file_version = version
         self._status.setText("已保存。正在后台部署…")
         self._deploy_poll.start()
 
@@ -1507,9 +1612,14 @@ class PhraseManager(QWidget):
             )
             return False
         self._manual_deploy_requested = True
+        version = self._deployment_file_version() if not self._deploy_coordinator.running else None
         started = self._deploy_coordinator.request(
             rerun_if_running=rerun_if_running,
         )
+        if started:
+            self._deploy_generation = self._save_generation
+            self._deploy_environment = self._environment_generation
+            self._deploy_file_version = version
         self._status.setText(
             "正在后台重新部署…" if started else "部署任务已在进行，请等待完成。"
         )
@@ -1520,10 +1630,7 @@ class PhraseManager(QWidget):
         """Queue deployment for another page on the shared serialized worker."""
         if self._settings.sandbox_mode or not self._settings.auto_deploy:
             return False
-        if self._rime_preview_service is not None:
-            self._rime_preview_service.mark_waiting_for_deploy()
-        self._auto_deploy_timer.start()
-        self._status.setText("正在合并连续修改，随后自动部署…")
+        self._schedule_deploy()
         return True
 
     def hide_legacy_tools(self) -> None:
@@ -1564,23 +1671,41 @@ class PhraseManager(QWidget):
         if outcome is None:
             return
         ok, msg = outcome.ok, outcome.message
+        if self._deploy_environment != self._environment_generation and not outcome.rerun_requested:
+            self._deploy_poll.stop()
+            manual = self._manual_deploy_requested
+            self._manual_deploy_requested = False
+            if manual:
+                self.manualDeploymentCompleted.emit(False, "目录或方案已变化，旧部署结果不能确认当前设置。")
+            return
         if outcome.rerun_requested:
             # A save landed while the previous deployment was running.  The
             # first result is not final: wait for Weasel to become stable, then
             # deploy the newest files once, without exposing an intermediate
             # success state to the preview service or the tray.
             self._status.setText("前次部署已结束，正在部署最新改动…")
+            self._auto_deploy_timer.stop()
+            version = self._deployment_file_version()
             self._deploy_coordinator.request()
+            self._deploy_generation = self._save_generation
+            self._deploy_environment = self._environment_generation
+            self._deploy_file_version = version
             self._deploy_poll.start()
             return
 
         self._deploy_poll.stop()
+        if self._deploy_generation != self._save_generation:
+            ok, msg = False, "部署期间文件已再次保存；最新改动尚未应用，请重新部署。"
+        elif self._deploy_file_version is not None and (
+                self._deploy_file_version[0] == "unreadable"
+                or self._deployment_file_version() != self._deploy_file_version):
+            ok, msg = False, "部署期间文件被外部修改；无法确认当前文件已应用，请重新部署。"
         manual = self._manual_deploy_requested
         if manual:
-            self._status.setText("重新部署完成。" if ok else f"重新部署提示：{msg}")
+            self._status.setText(f"重新部署完成：{msg}" if ok else f"重新部署提示：{msg}")
         else:
             self._status.setText(
-                "已保存并完成自动部署。" if ok else f"已保存。部署提示：{msg}"
+                f"已保存并完成自动部署：{msg}" if ok else f"已保存，尚未确认应用。部署提示：{msg}"
             )
         self._metadata.record("手动部署" if manual else "自动部署", "成功" if ok else msg)
         self._metadata.save()
@@ -1590,9 +1715,30 @@ class PhraseManager(QWidget):
                 self.refresh_scheme_status()
             else:
                 self._rime_preview_service.mark_waiting_for_deploy()
+        if ok:
+            self.clear_deploy_needed()
+        else:
+            self.mark_deploy_needed(f"部署未完成或需重新确认：{msg}")
         if manual:
             self._manual_deploy_requested = False
             self.manualDeploymentCompleted.emit(ok, msg)
+        else:
+            self.autoDeploymentCompleted.emit(ok, self._status.text())
+        self._status.setProperty("role", "success" if ok else "warning")
+        self._refresh_status_style()
+
+    def _deployment_file_version(self):
+        root = self._repo.path.parent
+        resolution = resolve_active_scheme(root)
+        targets = [self._repo.path, self._groups.path, self._display_store.path,
+                   root / "default.custom.yaml", root / "symbols_v.yaml"]
+        if resolution.schema_id:
+            targets.append(root / f"{resolution.schema_id}.custom.yaml")
+        try:
+            return tuple((str(path), capture_revision(path)) for path in targets)
+        except (OSError, FileTransactionConflict) as exc:
+            # A failed read cannot prove the deployment belongs to this version.
+            return ("unreadable", str(exc))
 
     # 供外部（主窗口热键）触发弹窗式快速收藏
     def open_quick_add(self, prefill_text: str = "", notice: str = "") -> None:
@@ -1629,6 +1775,7 @@ class PhraseManager(QWidget):
                     if code and code not in unique_codes:
                         unique_codes.append(code)
                 message = f"已收藏「{vals['text']}」：" + "、".join(unique_codes) + "。"
+                message = self._saved_message(message)
                 self._status.setProperty("role", "success")
                 self._status.setText(message)
                 self.favoriteCompleted.emit(True, message)

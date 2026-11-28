@@ -41,6 +41,7 @@ class _Deploy:
 
 def test_custom_backup_directory_is_used(temp_rime_dir, tmp_path) -> None:
     custom = tmp_path / "CustomBackups"
+    custom.mkdir()
     service = BackupService(str(temp_rime_dir), keep=3, backup_dir=str(custom))
 
     saved = service.backup("custom_phrase.txt")
@@ -77,17 +78,18 @@ def test_phrase_restore_uses_preexisting_display_companion(
     display_backup = backup.backup("pinyin_display.ini")
     assert phrase_backup and display_backup
 
+    from src.ui.backup_panel import BackupPanel
+
     phrase.write_text("新词条\txin\t1\n", encoding="utf-8")
     display.write_text("[new]\nvalue=2\n", encoding="utf-8")
-    widget = SettingsWidget(
-        _Settings(str(temp_rime_dir)), _Autostart(), _Deploy(), backup=backup)
+    widget = BackupPanel(_Settings(str(temp_rime_dir)), backup=backup)
     widget._restore_file.setCurrentIndex(
         widget._restore_file.findData("custom_phrase.txt"))
     widget._refresh_backup_versions()
     widget._restore_version.setCurrentIndex(
         widget._restore_version.findData(str(phrase_backup)))
     monkeypatch.setattr(
-        "src.ui.settings_widget.QMessageBox.question",
+        "src.ui.backup_panel.QMessageBox.question",
         lambda *args: __import__("PySide6.QtWidgets", fromlist=["QMessageBox"])
         .QMessageBox.StandardButton.Yes,
     )
@@ -99,11 +101,13 @@ def test_phrase_restore_uses_preexisting_display_companion(
 
 
 def test_immediate_managed_backup_covers_all_files_and_display(qapp, temp_rime_dir) -> None:
+    from src.ui.backup_panel import BackupPanel
+
     for filename in ("custom_phrase.txt", "rime_frost.schema.yaml", "symbols_v.yaml", "pinyin_display.ini"):
         (temp_rime_dir / filename).write_text(filename, encoding="utf-8")
     settings = _Settings(str(temp_rime_dir))
     backup = BackupService(str(temp_rime_dir), keep=2)
-    widget = SettingsWidget(settings, _Autostart(), _Deploy(), backup=backup)
+    widget = BackupPanel(settings, backup=backup)
 
     ok, message = widget.perform_managed_backup()
 
@@ -168,8 +172,9 @@ def test_managed_file_open_buttons_track_file_state(qapp, temp_rime_dir) -> None
 
     widget.refresh()
 
-    assert widget._managed_open["custom_phrase.txt"].isEnabled()
-    assert widget._extension_open["display"].isEnabled() is False
+    assert widget._managed_open["phrase"].isEnabled()
+    assert widget._managed_open["schema"].isEnabled()
+    assert widget._btn_open_rime_dir.isEnabled()
 
 
 def test_backup_report_lists_removed_files(temp_rime_dir) -> None:

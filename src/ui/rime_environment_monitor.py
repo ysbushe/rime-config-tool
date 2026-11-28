@@ -34,7 +34,13 @@ class RimeEnvironmentMonitor(QObject):
         self._timer.stop()
 
     def set_window_visible(self, visible: bool) -> None:
-        self._timer.setInterval(2000 if visible else 10000)
+        if visible:
+            self.check_now()
+            self._timer.setInterval(2000)
+            if not self._timer.isActive():
+                self._timer.start()
+        else:
+            self._timer.stop()
 
     def check_now(self, force: bool = False) -> ActiveSchemeResolution:
         value = str(self._provider() or "")

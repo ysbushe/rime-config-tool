@@ -69,7 +69,8 @@ def _hwnd_class_name(hwnd: int) -> str:
         buf = ctypes.create_unicode_buffer(256)
         user32.GetClassNameW(int(hwnd), buf, len(buf))
         return buf.value
-    except Exception:
+    except Exception as exc:
+        logger.debug("获取窗口类名失败：%s", exc)
         return ""
 
 
@@ -214,8 +215,8 @@ class Win32HotkeyBackend:
         if self._window is not None:
             try:
                 user32.UnregisterHotKey(int(self._window.winId()), self._hotkey_id)
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("注销热键失败：%s", exc)
         self._callback = None
 
     def _fire(self) -> None:
@@ -295,8 +296,8 @@ class Win32HotkeyBackend:
             try:
                 if focus_hwnd:
                     user32.PostMessageW(int(focus_hwnd), WM_COPY, 0, 0)
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("注销热键失败：%s", exc)
 
             # f. 轮询：先等 WM_COPY 生效；未变化时按窗口类型依次尝试复制快捷键。
             #    普通程序偏向 Ctrl+C；终端类窗口优先 Ctrl+Shift+C，避免 Ctrl+C 中断。

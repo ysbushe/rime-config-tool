@@ -81,11 +81,18 @@ class AppContext:
         sandbox = SandboxService(settings)
         # 沙盒开启 → 指向副本目录；否则真实目录（可能为空）
         rime_dir = sandbox.active_rime_dir()
-        scheme_source = settings.rime_dir if settings.rime_dir else rime_dir
+        scheme_source = settings.rime_dir if settings.is_rime_dir_valid() else rime_dir
         active_scheme = resolve_active_scheme(scheme_source)
         managed = active_scheme.files
 
-        pinyin = PinyinService()
+        data_engine_client = DataEngineClient(
+            timeout_seconds=10, idle_timeout_seconds=45.0,
+        )
+        dictionary_query_client = data_engine_client
+        index_engine_client = DataEngineClient(
+            timeout_seconds=15, idle_timeout_seconds=30.0,
+        )
+        pinyin = PinyinService(data_engine_client=data_engine_client)
         policy = settings.scheme_backup_policy(active_scheme.schema_id)
         backup = BackupService(
             rime_dir,
@@ -97,13 +104,10 @@ class AppContext:
         deploy = DeployService(settings)
         autostart = Autostart()
         hotkey = HotkeyManager()
-        data_engine_client = DataEngineClient(timeout_seconds=15)
-        dictionary_query_client = DataEngineClient(timeout_seconds=5)
-        index_engine_client = DataEngineClient(timeout_seconds=15)
         file_transaction_writer = TransactionalFileWriter(
             settings_path().parent / "transactions"
         )
-        recovered = file_transaction_writer.recover_pending()
+        recovered = file_transaction_writer.recover_pending(allowed_root=rime_dir)
         if recovered:
             logger.warning("已恢复 %d 个未完成的文件事务。", len(recovered))
         system_dictionary_index = VNextDictionaryIndex(
@@ -160,7 +164,7 @@ class AppContext:
     def rebuild_repos(self, *, refresh_index: bool = True) -> None:
         """Rime 目录 / 沙盒模式变化后重建仓储与备份服务。"""
         rime_dir = self.sandbox_service.active_rime_dir()
-        scheme_source = self.settings.rime_dir if self.settings.rime_dir else rime_dir
+        scheme_source = self.settings.rime_dir if self.settings.is_rime_dir_valid() else rime_dir
         self.active_scheme = resolve_active_scheme(scheme_source)
         managed = self.active_scheme.files
         cache = self.cache_service
@@ -193,9 +197,15 @@ class AppContext:
         """Release process-wide helpers; safe to call more than once."""
         self.hotkey_manager.unregister()
         self.rime_preview_service.close()
-        self.data_engine_client.close()
-        self.dictionary_query_client.close()
-        self.index_engine_client.close()
+        seen: set[int] = set()
+        for client in (
+            self.data_engine_client,
+            self.dictionary_query_client,
+            self.index_engine_client,
+        ):
+            if id(client) not in seen:
+                seen.add(id(client))
+                client.close()
 
     @property
     def active_scheme_id(self) -> str:
@@ -206,7 +216,7 @@ class AppContext:
         return self.active_scheme.files
 
     def active_scheme_changed(self) -> bool:
-        source = self.settings.rime_dir or self.sandbox_service.active_rime_dir()
+        source = self.sandbox_service.active_rime_dir()
         return resolve_active_scheme(source).schema_id != self.active_scheme.schema_id
 
     @staticmethod

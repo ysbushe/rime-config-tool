@@ -81,6 +81,7 @@ class TransactionalFileWriter:
         journal = self.journal_root / transaction_id
         journal.mkdir(parents=True, exist_ok=False)
         entries: list[dict] = []
+        last_attempted = -1
         try:
             for index, change in enumerate(items):
                 change.path.parent.mkdir(parents=True, exist_ok=True)
@@ -101,6 +102,7 @@ class TransactionalFileWriter:
             _write_manifest(manifest, transaction_id, "prepared", entries)
             self._verify_expected(items)
             for index, entry in enumerate(entries):
+                last_attempted = index
                 _write_manifest(
                     manifest, transaction_id, "applying", entries,
                     applying_index=index,
@@ -108,7 +110,7 @@ class TransactionalFileWriter:
                 _replace_staged(Path(entry["staged"]), Path(entry["target"]))
             _write_manifest(manifest, transaction_id, "committed", entries)
         except Exception as exc:
-            rollback_errors = _restore_entries(entries)
+            rollback_errors = _restore_entries(entries, last_possible_index=last_attempted)
             if rollback_errors:
                 raise FileTransactionError(
                     f"事务写入失败且回滚不完整：{exc}；{'；'.join(rollback_errors)}"
@@ -121,7 +123,7 @@ class TransactionalFileWriter:
             transaction_id, tuple(change.path for change in items),
         )
 
-    def recover_pending(self) -> list[str]:
+    def recover_pending(self, *, allowed_root: str | Path | None = None) -> list[str]:
         """Restore all incomplete journals; safe to call once during startup."""
         if not self.journal_root.is_dir():
             return []
@@ -136,7 +138,15 @@ class TransactionalFileWriter:
                 if state == "committed":
                     _remove_journal(journal)
                     continue
-                errors = _restore_entries(list(value.get("entries") or []))
+                entries = list(value.get("entries") or [])
+                if allowed_root is not None:
+                    root = Path(allowed_root).resolve() if allowed_root else None
+                    if root is None or any(not Path(entry["target"]).resolve().is_relative_to(root) for entry in entries):
+                        from src.utils.logger import get_logger
+                        get_logger(__name__).warning("旧事务目标未确认，保留快照且未写入：%s", journal)
+                        continue
+                limit = -1 if state == "prepared" else value.get("applying_index")
+                errors = _restore_entries(entries, last_possible_index=limit)
                 if errors:
                     raise FileTransactionError("；".join(errors))
                 recovered.append(str(value.get("transaction_id") or journal.name))
@@ -190,23 +200,44 @@ def _replace_staged(staged: Path, target: Path) -> None:
     os.replace(staged, target)
 
 
-def _restore_entries(entries: list[dict]) -> list[str]:
+def _restore_entries(entries: list[dict], *, last_possible_index: int | None = None) -> list[str]:
     errors = []
-    for entry in reversed(entries):
+    for index, entry in reversed(list(enumerate(entries))):
         target = Path(str(entry["target"]))
         staged = Path(str(entry["staged"]))
         backup = Path(str(entry["backup"]))
         original = dict(entry.get("original") or {})
         try:
+            actual = capture_revision(target)
+            if (last_possible_index is not None and index > last_possible_index) or staged.exists():
+                # Atomic replacement consumes the staged file. If it still
+                # exists, this transaction never wrote this target.
+                if actual.sha256 != original.get("sha256") or actual.exists != bool(original.get("exists")):
+                    errors.append(f"恢复 {target} 时发现外部修改，保留当前文件及事务快照")
+                    continue
+                staged.unlink(missing_ok=True)
+                continue
+            if actual.sha256 == original.get("sha256") and actual.exists == bool(original.get("exists")):
+                # Prepared but never replaced (or already recovered): preserve it.
+                staged.unlink(missing_ok=True)
+                continue
+            if actual.sha256 != entry.get("payload_sha256"):
+                # A prepared conflict is not ours to roll back. An applied target
+                # changed externally also must survive, with its journal intact.
+                errors.append(f"恢复 {target} 时发现外部修改，保留当前文件及事务快照")
+                continue
             if bool(original.get("exists")) and backup.is_file():
                 restored = _stage_payload(
                     target, backup.read_bytes(), f"restore-{uuid4().hex}",
                 )
                 os.replace(restored, target)
+            elif bool(original.get("exists")):
+                errors.append(f"恢复 {target} 失败：原文件备份缺失")
+                continue
             elif target.is_file() and _hash_file(target) == entry.get("payload_sha256"):
                 target.unlink()
             staged.unlink(missing_ok=True)
-        except OSError as exc:
+        except (OSError, FileTransactionConflict) as exc:
             errors.append(f"恢复 {target} 失败：{exc}")
     return errors
 

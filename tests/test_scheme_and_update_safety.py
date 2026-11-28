@@ -54,6 +54,7 @@ def test_scheme_backup_namespaces_do_not_mix(tmp_path) -> None:
     (tmp_path / "custom_phrase.txt").write_text("白霜\n", encoding="utf-8")
     (tmp_path / "wanxiang_user_phrase.txt").write_text("万象\n", encoding="utf-8")
     backup_root = tmp_path / "backups"
+    backup_root.mkdir()
     frost = BackupService(tmp_path, 3, backup_root, namespace="baishuang")
     wanxiang = BackupService(tmp_path, 3, backup_root, namespace="wanxiang")
 

@@ -1,0 +1,2514 @@
+{
+  "python": "3.13.16 (tags/v3.13.16:cbc944f, Sep 30 2026, 19:17:50) [MSC v.1944 64 bit (AMD64)]",
+  "source": "F:\\VSC\\rime-config-tool\\Temp\\upgrade-baseline",
+  "data": "synthetic 1400-row dictionary, fresh index per run",
+  "cache": "fresh process/index/bytecode prefix; bytecode writes disabled; OS cache not flushed",
+  "runs": [
+    {
+      "run": 0,
+      "hosts": [
+        {
+          "mode": "direct-data",
+          "startup_to_ready_ms": 908.2589999998163,
+          "first_ping_ms": 901.8137999992177,
+          "hot_ping_ms": [
+            0.1264000002265675,
+            0.08960000013757963,
+            0.085299998318078
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 14468,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 68.16796875,
+                "working_set_mib": 76.7734375,
+                "peak_working_set_mib": 77.62109375,
+                "peak_private_mib": 68.66796875,
+                "cpu_seconds": 0.859375,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 16424,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.9453125,
+                "working_set_mib": 8.16015625,
+                "peak_working_set_mib": 8.16015625,
+                "peak_private_mib": 2.9453125,
+                "cpu_seconds": 0.03125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 455.72569999967527,
+          "entries": 1400,
+          "first_query_ms": 46.11599999952887,
+          "hot_query_ms": [
+            7.976099999723374,
+            14.283900000009453,
+            11.601000000155182
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": [
+            {
+              "pid": 14468,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 69.703125,
+              "working_set_mib": 79.60546875,
+              "peak_working_set_mib": 81.37109375,
+              "peak_private_mib": 71.71484375,
+              "cpu_seconds": 1.140625
+            },
+            {
+              "pid": 16424,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125
+            }
+          ],
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 14468,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 69.703125,
+                "working_set_mib": 79.60546875,
+                "peak_working_set_mib": 81.37109375,
+                "peak_private_mib": 71.71484375,
+                "cpu_seconds": 1.140625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 16424,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.9453125,
+                "working_set_mib": 8.16015625,
+                "peak_working_set_mib": 8.16015625,
+                "peak_private_mib": 2.9453125,
+                "cpu_seconds": 0.03125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": false,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        },
+        {
+          "mode": "entry-data",
+          "startup_to_ready_ms": 1580.4732000015065,
+          "first_ping_ms": 1574.1087000005791,
+          "hot_ping_ms": [
+            0.13279999984661117,
+            0.12140000035287812,
+            0.11770000128308311
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 7344,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.9375,
+                "working_set_mib": 8.15234375,
+                "peak_working_set_mib": 8.15234375,
+                "peak_private_mib": 2.9375,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 14892,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 90.55859375,
+                "working_set_mib": 108.05859375,
+                "peak_working_set_mib": 110.05859375,
+                "peak_private_mib": 92.6015625,
+                "cpu_seconds": 1.515625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 452.00889999978244,
+          "entries": 1400,
+          "first_query_ms": 11.095400001067901,
+          "hot_query_ms": [
+            10.231399999611313,
+            10.968500000672066,
+            11.26980000117328
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": [
+            {
+              "pid": 7344,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9375,
+              "working_set_mib": 8.15234375,
+              "peak_working_set_mib": 8.15234375,
+              "peak_private_mib": 2.9375,
+              "cpu_seconds": 0.015625
+            },
+            {
+              "pid": 14892,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 91.42578125,
+              "working_set_mib": 110.33203125,
+              "peak_working_set_mib": 110.33203125,
+              "peak_private_mib": 92.6015625,
+              "cpu_seconds": 1.78125
+            }
+          ],
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 7344,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.9375,
+                "working_set_mib": 8.15234375,
+                "peak_working_set_mib": 8.15234375,
+                "peak_private_mib": 2.9375,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 14892,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 91.42578125,
+                "working_set_mib": 110.33203125,
+                "peak_working_set_mib": 110.33203125,
+                "peak_private_mib": 92.6015625,
+                "cpu_seconds": 1.78125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": true,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        }
+      ],
+      "gui": {
+        "startup_ms": 5552.601800000048,
+        "startup": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 14048,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 127.1640625,
+              "working_set_mib": 198.28515625,
+              "peak_working_set_mib": 198.5703125,
+              "peak_private_mib": 127.48046875,
+              "cpu_seconds": 2.859375,
+              "cpu_delta_seconds": 0.015625,
+              "cpu_percent_one_core": 1.5625
+            },
+            {
+              "pid": 16444,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9296875,
+              "working_set_mib": 8.1484375,
+              "peak_working_set_mib": 8.1484375,
+              "peak_private_mib": 2.9296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "tray_idle": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 14048,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 127.1640625,
+              "working_set_mib": 198.296875,
+              "peak_working_set_mib": 198.5703125,
+              "peak_private_mib": 127.48046875,
+              "cpu_seconds": 2.859375,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16444,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9296875,
+              "working_set_mib": 8.1484375,
+              "peak_working_set_mib": 8.1484375,
+              "peak_private_mib": 2.9296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "common_pages": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 13584,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 67.3984375,
+              "working_set_mib": 75.89453125,
+              "peak_working_set_mib": 77.34765625,
+              "peak_private_mib": 68.41015625,
+              "cpu_seconds": 0.75,
+              "cpu_delta_seconds": 0.71875,
+              "cpu_percent_one_core": 71.875
+            },
+            {
+              "pid": 14048,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 135.34375,
+              "working_set_mib": 207.234375,
+              "peak_working_set_mib": 207.3046875,
+              "peak_private_mib": 135.40625,
+              "cpu_seconds": 3.21875,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16336,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94140625,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.94140625,
+              "cpu_seconds": 0.046875,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16444,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9296875,
+              "working_set_mib": 8.1484375,
+              "peak_working_set_mib": 8.1484375,
+              "peak_private_mib": 2.9296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16544,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.75390625,
+              "working_set_mib": 9.73828125,
+              "peak_working_set_mib": 9.765625,
+              "peak_private_mib": 2.79296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "dictionary_page": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 13584,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 67.3984375,
+              "working_set_mib": 75.89453125,
+              "peak_working_set_mib": 77.34765625,
+              "peak_private_mib": 68.41015625,
+              "cpu_seconds": 0.75,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 14048,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 136.3203125,
+              "working_set_mib": 208.4296875,
+              "peak_working_set_mib": 208.46875,
+              "peak_private_mib": 136.3203125,
+              "cpu_seconds": 3.28125,
+              "cpu_delta_seconds": 0.0625,
+              "cpu_percent_one_core": 6.25
+            },
+            {
+              "pid": 16336,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94140625,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.94140625,
+              "cpu_seconds": 0.046875,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16444,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9296875,
+              "working_set_mib": 8.1484375,
+              "peak_working_set_mib": 8.1484375,
+              "peak_private_mib": 2.9296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16544,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.75390625,
+              "working_set_mib": 9.73828125,
+              "peak_working_set_mib": 9.765625,
+              "peak_private_mib": 2.79296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "dictionary_queried": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 13584,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 67.3984375,
+              "working_set_mib": 75.89453125,
+              "peak_working_set_mib": 77.34765625,
+              "peak_private_mib": 68.41015625,
+              "cpu_seconds": 0.78125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 14048,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 136.3203125,
+              "working_set_mib": 208.47265625,
+              "peak_working_set_mib": 208.53125,
+              "peak_private_mib": 136.3828125,
+              "cpu_seconds": 3.28125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16336,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94140625,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.94140625,
+              "cpu_seconds": 0.046875,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16444,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9296875,
+              "working_set_mib": 8.1484375,
+              "peak_working_set_mib": 8.1484375,
+              "peak_private_mib": 2.9296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16544,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.75390625,
+              "working_set_mib": 9.73828125,
+              "peak_working_set_mib": 9.765625,
+              "peak_private_mib": 2.79296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "first_catalog_ms": 11.722999999619788,
+        "hot_catalog_ms": 11.19279999875289,
+        "schemes": [
+          "rime_frost"
+        ],
+        "returned_idle": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 13584,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 67.3984375,
+              "working_set_mib": 75.89453125,
+              "peak_working_set_mib": 77.34765625,
+              "peak_private_mib": 68.41015625,
+              "cpu_seconds": 0.78125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 14048,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 136.453125,
+              "working_set_mib": 208.671875,
+              "peak_working_set_mib": 208.72265625,
+              "peak_private_mib": 136.515625,
+              "cpu_seconds": 3.296875,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16336,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94140625,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.94140625,
+              "cpu_seconds": 0.046875,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16444,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9296875,
+              "working_set_mib": 8.1484375,
+              "peak_working_set_mib": 8.1484375,
+              "peak_private_mib": 2.9296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16544,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.75390625,
+              "working_set_mib": 9.73828125,
+              "peak_working_set_mib": 9.765625,
+              "peak_private_mib": 2.79296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "preview": "unmeasured: synthetic fixture has no compiled dictionary/librime DLL"
+      }
+    },
+    {
+      "run": 1,
+      "hosts": [
+        {
+          "mode": "direct-data",
+          "startup_to_ready_ms": 832.1758999991289,
+          "first_ping_ms": 820.8620999994309,
+          "hot_ping_ms": [
+            0.1038999998854706,
+            0.07949999962875154,
+            0.0732000007701572
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 11984,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 67.234375,
+                "working_set_mib": 76.26953125,
+                "peak_working_set_mib": 77.5,
+                "peak_private_mib": 68.7265625,
+                "cpu_seconds": 0.78125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 13664,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.90625,
+                "working_set_mib": 8.140625,
+                "peak_working_set_mib": 8.140625,
+                "peak_private_mib": 2.90625,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 517.4738999994588,
+          "entries": 1400,
+          "first_query_ms": 84.1288000010536,
+          "hot_query_ms": [
+            126.97149999985413,
+            17.551800001456286,
+            12.343600001258892
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": [
+            {
+              "pid": 11984,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 68.8671875,
+              "working_set_mib": 78.93359375,
+              "peak_working_set_mib": 80.90625,
+              "peak_private_mib": 71.34765625,
+              "cpu_seconds": 1.140625
+            },
+            {
+              "pid": 13664,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.90625,
+              "working_set_mib": 8.140625,
+              "peak_working_set_mib": 8.140625,
+              "peak_private_mib": 2.90625,
+              "cpu_seconds": 0.015625
+            }
+          ],
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 11984,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 68.8671875,
+                "working_set_mib": 78.93359375,
+                "peak_working_set_mib": 80.90625,
+                "peak_private_mib": 71.34765625,
+                "cpu_seconds": 1.140625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 13664,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.90625,
+                "working_set_mib": 8.140625,
+                "peak_working_set_mib": 8.140625,
+                "peak_private_mib": 2.90625,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": false,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        },
+        {
+          "mode": "entry-data",
+          "startup_to_ready_ms": 1564.0395000009448,
+          "first_ping_ms": 1559.4839000004868,
+          "hot_ping_ms": [
+            0.13360000048123766,
+            0.12220000098750461,
+            0.11819999963336159
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 10364,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 89.59765625,
+                "working_set_mib": 108.19140625,
+                "peak_working_set_mib": 109.99609375,
+                "peak_private_mib": 92.10546875,
+                "cpu_seconds": 1.578125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 12020,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.9375,
+                "working_set_mib": 8.15234375,
+                "peak_working_set_mib": 8.15234375,
+                "peak_private_mib": 2.9375,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 501.2263000007806,
+          "entries": 1400,
+          "first_query_ms": 13.706699999602279,
+          "hot_query_ms": [
+            11.769599999752245,
+            8.801299998594914,
+            8.297700000184705
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": [
+            {
+              "pid": 10364,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 91.2265625,
+              "working_set_mib": 110.40625,
+              "peak_working_set_mib": 110.40625,
+              "peak_private_mib": 92.10546875,
+              "cpu_seconds": 1.921875
+            },
+            {
+              "pid": 12020,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9375,
+              "working_set_mib": 8.15234375,
+              "peak_working_set_mib": 8.15234375,
+              "peak_private_mib": 2.9375,
+              "cpu_seconds": 0.015625
+            }
+          ],
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 10364,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 91.2265625,
+                "working_set_mib": 110.40625,
+                "peak_working_set_mib": 110.40625,
+                "peak_private_mib": 92.10546875,
+                "cpu_seconds": 1.921875,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 12020,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.9375,
+                "working_set_mib": 8.15234375,
+                "peak_working_set_mib": 8.15234375,
+                "peak_private_mib": 2.9375,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": true,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        }
+      ],
+      "gui": {
+        "startup_ms": 5599.905100001706,
+        "startup": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 13092,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94921875,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.94921875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 14040,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 127.2265625,
+              "working_set_mib": 198.484375,
+              "peak_working_set_mib": 198.703125,
+              "peak_private_mib": 127.54296875,
+              "cpu_seconds": 2.796875,
+              "cpu_delta_seconds": 0.0625,
+              "cpu_percent_one_core": 6.25
+            }
+          ]
+        },
+        "tray_idle": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 13092,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94921875,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.94921875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 14040,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 127.19921875,
+              "working_set_mib": 198.5,
+              "peak_working_set_mib": 198.703125,
+              "peak_private_mib": 127.54296875,
+              "cpu_seconds": 2.796875,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "common_pages": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 11612,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 17.8125,
+              "working_set_mib": 25.46875,
+              "peak_working_set_mib": 27.48046875,
+              "peak_private_mib": 20.18359375,
+              "cpu_seconds": 0.625,
+              "cpu_delta_unmeasured": "process started/exited during sample"
+            },
+            {
+              "pid": 13092,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94921875,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.94921875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 14040,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 135.80859375,
+              "working_set_mib": 207.87890625,
+              "peak_working_set_mib": 207.9375,
+              "peak_private_mib": 135.87109375,
+              "cpu_seconds": 3.390625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 15036,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.91796875,
+              "working_set_mib": 8.15234375,
+              "peak_working_set_mib": 8.15234375,
+              "peak_private_mib": 2.91796875,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.03125,
+              "cpu_percent_one_core": 3.125
+            },
+            {
+              "pid": 16404,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 1.10546875,
+              "working_set_mib": 7.25,
+              "peak_working_set_mib": 7.27734375,
+              "peak_private_mib": 1.15234375,
+              "cpu_seconds": 0.0,
+              "cpu_delta_unmeasured": "process started/exited during sample"
+            }
+          ]
+        },
+        "dictionary_page": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 11612,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 67.47265625,
+              "working_set_mib": 76.3671875,
+              "peak_working_set_mib": 78.1796875,
+              "peak_private_mib": 69.58203125,
+              "cpu_seconds": 1.171875,
+              "cpu_delta_seconds": 0.53125,
+              "cpu_percent_one_core": 53.125
+            },
+            {
+              "pid": 13092,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94921875,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.94921875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 14040,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 136.27734375,
+              "working_set_mib": 208.62890625,
+              "peak_working_set_mib": 208.671875,
+              "peak_private_mib": 136.27734375,
+              "cpu_seconds": 3.515625,
+              "cpu_delta_seconds": 0.109375,
+              "cpu_percent_one_core": 10.9375
+            },
+            {
+              "pid": 15036,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.91796875,
+              "working_set_mib": 8.15234375,
+              "peak_working_set_mib": 8.15234375,
+              "peak_private_mib": 2.91796875,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16404,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.75390625,
+              "working_set_mib": 9.734375,
+              "peak_working_set_mib": 9.76171875,
+              "peak_private_mib": 2.79296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.015625,
+              "cpu_percent_one_core": 1.5625
+            }
+          ]
+        },
+        "dictionary_queried": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 11612,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 67.47265625,
+              "working_set_mib": 76.3671875,
+              "peak_working_set_mib": 78.1796875,
+              "peak_private_mib": 69.58203125,
+              "cpu_seconds": 1.203125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 13092,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94921875,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.94921875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 14040,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 136.27734375,
+              "working_set_mib": 208.74609375,
+              "peak_working_set_mib": 208.74609375,
+              "peak_private_mib": 136.33984375,
+              "cpu_seconds": 3.515625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 15036,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.91796875,
+              "working_set_mib": 8.15234375,
+              "peak_working_set_mib": 8.15234375,
+              "peak_private_mib": 2.91796875,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16404,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.75390625,
+              "working_set_mib": 9.734375,
+              "peak_working_set_mib": 9.76171875,
+              "peak_private_mib": 2.79296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "first_catalog_ms": 23.431699999491684,
+        "hot_catalog_ms": 22.123000000647153,
+        "schemes": [
+          "rime_frost"
+        ],
+        "returned_idle": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 11612,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 67.47265625,
+              "working_set_mib": 76.3671875,
+              "peak_working_set_mib": 78.1796875,
+              "peak_private_mib": 69.58203125,
+              "cpu_seconds": 1.203125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 13092,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94921875,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.94921875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 14040,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 136.41015625,
+              "working_set_mib": 208.88671875,
+              "peak_working_set_mib": 208.94140625,
+              "peak_private_mib": 136.47265625,
+              "cpu_seconds": 3.515625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 15036,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.91796875,
+              "working_set_mib": 8.15234375,
+              "peak_working_set_mib": 8.15234375,
+              "peak_private_mib": 2.91796875,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16404,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.75390625,
+              "working_set_mib": 9.734375,
+              "peak_working_set_mib": 9.76171875,
+              "peak_private_mib": 2.79296875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "preview": "unmeasured: synthetic fixture has no compiled dictionary/librime DLL"
+      }
+    },
+    {
+      "run": 2,
+      "hosts": [
+        {
+          "mode": "direct-data",
+          "startup_to_ready_ms": 1058.320400001321,
+          "first_ping_ms": 1053.026100000352,
+          "hot_ping_ms": [
+            0.1585000009072246,
+            0.15529999836871866,
+            0.11610000001383014
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 14068,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.9375,
+                "working_set_mib": 8.15625,
+                "peak_working_set_mib": 8.15625,
+                "peak_private_mib": 2.9375,
+                "cpu_seconds": 0.03125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 15136,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 67.78125,
+                "working_set_mib": 76.4453125,
+                "peak_working_set_mib": 78.4453125,
+                "peak_private_mib": 69.68359375,
+                "cpu_seconds": 0.984375,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 550.0589999992371,
+          "entries": 1400,
+          "first_query_ms": 63.96399999903224,
+          "hot_query_ms": [
+            15.96109999991313,
+            11.686399999234709,
+            10.631500001181848
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": [
+            {
+              "pid": 14068,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9375,
+              "working_set_mib": 8.15625,
+              "peak_working_set_mib": 8.15625,
+              "peak_private_mib": 2.9375,
+              "cpu_seconds": 0.03125
+            },
+            {
+              "pid": 15136,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 69.078125,
+              "working_set_mib": 79.25390625,
+              "peak_working_set_mib": 81.0703125,
+              "peak_private_mib": 71.265625,
+              "cpu_seconds": 1.359375
+            }
+          ],
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 14068,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.9375,
+                "working_set_mib": 8.15625,
+                "peak_working_set_mib": 8.15625,
+                "peak_private_mib": 2.9375,
+                "cpu_seconds": 0.03125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 15136,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 69.078125,
+                "working_set_mib": 79.25390625,
+                "peak_working_set_mib": 81.0703125,
+                "peak_private_mib": 71.265625,
+                "cpu_seconds": 1.359375,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": false,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        },
+        {
+          "mode": "entry-data",
+          "startup_to_ready_ms": 2289.5692000001873,
+          "first_ping_ms": 2278.7279000003764,
+          "hot_ping_ms": [
+            0.15070000154082663,
+            0.09820000013860408,
+            0.08300000081362668
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 1876,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 90.45703125,
+                "working_set_mib": 108.203125,
+                "peak_working_set_mib": 109.9375,
+                "peak_private_mib": 92.09375,
+                "cpu_seconds": 2.0625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 11536,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.90625,
+                "working_set_mib": 8.13671875,
+                "peak_working_set_mib": 8.13671875,
+                "peak_private_mib": 2.90625,
+                "cpu_seconds": 0.046875,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 807.9228000005969,
+          "entries": 1400,
+          "first_query_ms": 12.680800000453019,
+          "hot_query_ms": [
+            12.408099999447586,
+            11.687099999107886,
+            9.638800000175252
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": [
+            {
+              "pid": 1876,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 92.09765625,
+              "working_set_mib": 110.1328125,
+              "peak_working_set_mib": 110.1328125,
+              "peak_private_mib": 92.1015625,
+              "cpu_seconds": 2.34375
+            },
+            {
+              "pid": 11536,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.90625,
+              "working_set_mib": 8.13671875,
+              "peak_working_set_mib": 8.13671875,
+              "peak_private_mib": 2.90625,
+              "cpu_seconds": 0.046875
+            }
+          ],
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 2,
+            "processes": [
+              {
+                "pid": 1876,
+                "image": "C:\\Program Files\\Python313\\python.exe",
+                "private_mib": 92.09765625,
+                "working_set_mib": 110.1328125,
+                "peak_working_set_mib": 110.1328125,
+                "peak_private_mib": 92.1015625,
+                "cpu_seconds": 2.34375,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              },
+              {
+                "pid": 11536,
+                "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+                "private_mib": 2.90625,
+                "working_set_mib": 8.13671875,
+                "peak_working_set_mib": 8.13671875,
+                "peak_private_mib": 2.90625,
+                "cpu_seconds": 0.046875,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": true,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        }
+      ],
+      "gui": {
+        "startup_ms": 7605.335599999307,
+        "startup": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 13672,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 15564,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 127.64453125,
+              "working_set_mib": 197.484375,
+              "peak_working_set_mib": 197.76953125,
+              "peak_private_mib": 127.98828125,
+              "cpu_seconds": 3.921875,
+              "cpu_delta_seconds": 0.015625,
+              "cpu_percent_one_core": 1.5625
+            }
+          ]
+        },
+        "tray_idle": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 13672,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 15564,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 127.64453125,
+              "working_set_mib": 197.49609375,
+              "peak_working_set_mib": 197.76953125,
+              "peak_private_mib": 127.98828125,
+              "cpu_seconds": 3.9375,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "common_pages": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 13672,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 15564,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 136.1484375,
+              "working_set_mib": 206.75390625,
+              "peak_working_set_mib": 206.82421875,
+              "peak_private_mib": 136.2109375,
+              "cpu_seconds": 4.421875,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16492,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.7421875,
+              "working_set_mib": 9.75390625,
+              "peak_working_set_mib": 9.78125,
+              "peak_private_mib": 2.78125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 17196,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 42.1953125,
+              "working_set_mib": 49.62109375,
+              "peak_working_set_mib": 49.62109375,
+              "peak_private_mib": 42.1953125,
+              "cpu_seconds": 0.78125,
+              "cpu_delta_seconds": 0.71875,
+              "cpu_percent_one_core": 71.875
+            },
+            {
+              "pid": 17260,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94140625,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.94140625,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "dictionary_page": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 13672,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 15564,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 136.90234375,
+              "working_set_mib": 207.7578125,
+              "peak_working_set_mib": 207.79296875,
+              "peak_private_mib": 136.90234375,
+              "cpu_seconds": 4.546875,
+              "cpu_delta_seconds": 0.125,
+              "cpu_percent_one_core": 12.5
+            },
+            {
+              "pid": 16492,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.7421875,
+              "working_set_mib": 9.75390625,
+              "peak_working_set_mib": 9.78125,
+              "peak_private_mib": 2.78125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 17196,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 68.47265625,
+              "working_set_mib": 76.47265625,
+              "peak_working_set_mib": 77.203125,
+              "peak_private_mib": 68.47265625,
+              "cpu_seconds": 0.96875,
+              "cpu_delta_seconds": 0.171875,
+              "cpu_percent_one_core": 17.1875
+            },
+            {
+              "pid": 17260,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94140625,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.94140625,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "dictionary_queried": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 13672,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 15564,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 137.03515625,
+              "working_set_mib": 207.92578125,
+              "peak_working_set_mib": 207.98046875,
+              "peak_private_mib": 137.09765625,
+              "cpu_seconds": 4.5625,
+              "cpu_delta_seconds": 0.015625,
+              "cpu_percent_one_core": 1.5625
+            },
+            {
+              "pid": 16492,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.7421875,
+              "working_set_mib": 9.75390625,
+              "peak_working_set_mib": 9.78125,
+              "peak_private_mib": 2.78125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 17196,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 68.47265625,
+              "working_set_mib": 76.47265625,
+              "peak_working_set_mib": 77.203125,
+              "peak_private_mib": 68.47265625,
+              "cpu_seconds": 0.984375,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 17260,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94140625,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.94140625,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "first_catalog_ms": 43.24309999901743,
+        "hot_catalog_ms": 22.405199999411707,
+        "schemes": [
+          "rime_frost"
+        ],
+        "returned_idle": {
+          "window_seconds": 1.0,
+          "process_count": 5,
+          "processes": [
+            {
+              "pid": 13672,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16015625,
+              "peak_working_set_mib": 8.16015625,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 15564,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 137.03515625,
+              "working_set_mib": 208.0,
+              "peak_working_set_mib": 208.05078125,
+              "peak_private_mib": 137.09765625,
+              "cpu_seconds": 4.5625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16492,
+              "image": "C:\\Windows\\System32\\conhost.exe",
+              "private_mib": 2.7421875,
+              "working_set_mib": 9.75390625,
+              "peak_working_set_mib": 9.78125,
+              "peak_private_mib": 2.78125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 17196,
+              "image": "C:\\Program Files\\Python313\\python.exe",
+              "private_mib": 68.47265625,
+              "working_set_mib": 76.47265625,
+              "peak_working_set_mib": 77.203125,
+              "peak_private_mib": 68.47265625,
+              "cpu_seconds": 0.984375,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 17260,
+              "image": "F:\\VSC\\rime-config-tool\\.venv-upgrade\\Scripts\\python.exe",
+              "private_mib": 2.94140625,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.94140625,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "preview": "unmeasured: synthetic fixture has no compiled dictionary/librime DLL"
+      }
+    }
+  ]
+}

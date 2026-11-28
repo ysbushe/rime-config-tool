@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Optional
 
 from src.utils.logger import get_logger
+from src.config.paths import startup_dir
 
 logger = get_logger(__name__)
 
@@ -33,12 +34,13 @@ class Autostart:
     """Manage and validate the Startup-folder entry for this application."""
 
     def __init__(self) -> None:
-        appdata = os.environ.get("APPDATA")
-        if appdata:
-            self._startup = Path(appdata) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
-        else:
-            self._startup = Path.home() / "Startup"
-        self._link = self._startup / _LINK_NAME
+        self._path_error = ""
+        try:
+            self._startup = startup_dir()
+            self._link = self._startup / _LINK_NAME
+        except OSError as exc:
+            self._startup = self._link = None
+            self._path_error = str(exc)
 
     @property
     def enabled(self) -> bool:
@@ -46,6 +48,8 @@ class Autostart:
 
     def status(self, target: Optional[str] = None) -> AutostartStatus:
         """Return whether the managed entry launches the current executable correctly."""
+        if self._link is None:
+            return AutostartStatus(False, self._path_error)
         expected = self._normalize_target(target or self._current_exe())
         entries = (self._link, self._link.with_suffix(".bat"))
         present = [entry for entry in entries if entry.is_file()]
@@ -74,6 +78,9 @@ class Autostart:
         return AutostartStatus(False, "自启项无法读取或已损坏")
 
     def enable(self, target: Optional[str] = None) -> bool:
+        if self._link is None or self._startup is None:
+            logger.warning(self._path_error)
+            return False
         target = target or self._current_exe()
         if not target or not Path(target).is_file():
             logger.warning("自启目标不存在，跳过：%s", target)
@@ -108,6 +115,8 @@ class Autostart:
         return status
 
     def disable(self) -> bool:
+        if self._link is None:
+            return False
         try:
             for path in (self._link, self._link.with_suffix(".bat")):
                 if path.exists():

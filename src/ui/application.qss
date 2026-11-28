@@ -61,10 +61,14 @@ QListWidget#Sidebar {
     outline: none;
 }
 
+QListWidget#Sidebar:focus {
+    border-right: 2px solid @ACCENT@;
+}
+
 QListWidget#Sidebar::item {
     height: 38px;
     padding-left: 14px;
-    border-radius: 8px;
+    border-radius: 6px;
     color: @TEXT_PRIMARY@;
 }
 
@@ -82,7 +86,7 @@ QListWidget#Sidebar::item:selected {
 QPushButton {
     background-color: @BG_SURFACE@;
     border: 1px solid @BORDER@;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 6px 14px;
     color: @TEXT_PRIMARY@;
 }
@@ -96,6 +100,10 @@ QPushButton:pressed {
     background-color: @BG_ACTIVE_NAV@;
 }
 
+QPushButton:focus {
+    border: 1px solid @ACCENT@;
+}
+
 QPushButton:disabled {
     color: @TEXT_MUTED@;
     background-color: @BG_APP@;
@@ -104,14 +112,19 @@ QPushButton:disabled {
 
 QPushButton#Primary {
     background-color: @ACCENT@;
-    border: none;
+    border: 1px solid @ACCENT@;
     color: @ON_ACCENT@;
     font-weight: bold;
 }
 
 QPushButton#Primary:hover {
     background-color: @ACCENT_HOVER@;
+    border-color: @ACCENT_HOVER@;
     color: @ON_ACCENT@;
+}
+
+QPushButton#Primary:focus {
+    border: 2px solid @TEXT_PRIMARY@;
 }
 
 QPushButton#Primary:disabled {
@@ -122,20 +135,28 @@ QPushButton#Primary:disabled {
 
 QPushButton#Danger {
     border-color: @BORDER@;
-    color: @CONFLICT_TEXT@;
+    color: @ERROR_TEXT@;
 }
 
 QPushButton#Danger:hover {
-    border-color: @CONFLICT_TEXT@;
-    color: @CONFLICT_TEXT@;
+    border-color: @ERROR_TEXT@;
+    color: @ERROR_TEXT@;
+}
+
+QPushButton#Danger:focus {
+    border: 1px solid @ERROR_TEXT@;
 }
 
 /* ---------- 输入框 ---------- */
 QLineEdit, QSpinBox, QComboBox, QTextEdit {
     background-color: @BG_SURFACE@;
     border: 1px solid @BORDER@;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 5px 8px;
+}
+
+QSpinBox {
+    font-family: @FONT_MONO@;
 }
 
 QLineEdit:focus, QSpinBox:focus, QComboBox:focus, QTextEdit:focus {
@@ -163,7 +184,7 @@ QSpinBox::up-button, QSpinBox::down-button {
 QTableWidget {
     background-color: @BG_SURFACE@;
     border: 1px solid @BORDER@;
-    border-radius: 8px;
+    border-radius: 6px;
     gridline-color: @TABLE_GRID@;
     selection-background-color: @SELECTION_BG@;
     selection-color: @SELECTION_TEXT@;
@@ -298,8 +319,8 @@ QTabBar::tab {
     background-color: @BG_APP@;
     border: 1px solid @BORDER@;
     border-bottom: none;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
     padding: 6px 16px;
 }
 
@@ -322,7 +343,7 @@ QTabBar::tab:hover {
 QMenu {
     background-color: @BG_SURFACE@;
     border: 1px solid @BORDER@;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 4px;
 }
 
@@ -361,7 +382,7 @@ QScrollBar:vertical {
 QScrollBar::handle:vertical {
     background: @TEXT_MUTED@;
     border: 2px solid @BG_ELEVATED@;
-    border-radius: 5px;
+    border-radius: 4px;
     min-height: 32px;
 }
 
@@ -402,7 +423,7 @@ QLabel#BlockTitle {
 QFrame#WanxiangInputWarning {
     background-color: @CONFLICT_BG@;
     border: 2px solid @ERROR_TEXT@;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 QLabel#WanxiangInputWarningTitle {
@@ -447,7 +468,7 @@ QWidget#ThemeSelector {
 QFrame#ThemeCard {
     background-color: @BG_ELEVATED@;
     border: 1px solid @BORDER@;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 QFrame#ThemeCard:hover {
@@ -511,7 +532,7 @@ QPushButton#SuggestionAdd {
     min-width: 52px;
     min-height: 26px;
     padding: 3px 8px;
-    border-radius: 5px;
+    border-radius: 4px;
     color: @ACCENT@;
 }
 
@@ -577,7 +598,7 @@ QLabel#RimePreviewDetails {
 QTabWidget#TopTabs::pane {
     border: 1px solid @BORDER_STRONG@;
     border-top: 0;
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 6px 6px;
 }
 QTabWidget#TopTabs QTabBar::tab {
     min-height: 25px;
@@ -639,7 +660,7 @@ QDialog {
 QDialog QWidget#DialogSection, QFrame#DialogSection {
     background-color: @BG_SURFACE@;
     border: 1px solid @BORDER@;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 QLabel#DialogSectionTitle {
     color: @ACCENT@;
@@ -655,7 +676,7 @@ QDialogButtonBox QPushButton {
 QFrame#MultiCodeSection {
     background-color: @BG_SURFACE@;
     border: 1px solid @BORDER@;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 QLabel#MultiCodeSectionTitle {
     background: transparent;
@@ -678,7 +699,7 @@ QFrame#ExistingCodeRow {
 QWidget#RimePreviewPanel {
     background-color: @ACCENT_SOFT@;
     border: 1px solid @ACCENT@;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 QFrame#EncodingSuggestion QLabel#SuggestionName {
     background-color: @ACCENT_SOFT@;
@@ -706,7 +727,7 @@ QPushButton#SecondaryAction:hover {
 QPlainTextEdit {
     background-color: @BG_SURFACE@;
     border: 1px solid @BORDER@;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 8px;
 }
 QWidget#DialogSection, QFrame#DialogSection {
@@ -749,21 +770,21 @@ QListWidget#Sidebar {
 QListWidget#Sidebar::item {
     height: 42px;
     padding-left: 10px;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 QListWidget#Sidebar::item:selected {
-    background-color: @BG_ACTIVE_NAV@;
+    background-color: @SELECTION_BG@;
     color: @SELECTION_TEXT@;
     font-weight: 600;
 }
 QListWidget#Sidebar:focus {
     border: 1px solid @ACCENT@;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 QLabel#NavigationStatus {
     background-color: @BG_SURFACE@;
     border: 1px solid @BORDER@;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 8px 10px;
     color: @TEXT_SECONDARY@;
     font-size: 12px;
@@ -791,7 +812,7 @@ QLabel#PageSubtitle {
 QLabel#SchemeSummary[kind="pill"] {
     background-color: @ACCENT_SOFT@;
     border: 1px solid @BORDER@;
-    border-radius: 12px;
+    border-radius: 10px;
     padding: 5px 10px;
     color: @ACCENT@;
     font-family: @FONT_UI@;
@@ -804,7 +825,7 @@ QWidget#PageActionBar,
 QWidget#BatchActionBar {
     background-color: @BG_SURFACE@;
     border: 1px solid @BORDER@;
-    border-radius: 9px;
+    border-radius: 6px;
 }
 QWidget#CommandBar QPushButton,
 QWidget#CommandBar QComboBox {
@@ -813,6 +834,15 @@ QWidget#CommandBar QComboBox {
 QWidget#BatchActionBar {
     background-color: @ACCENT_SOFT@;
     border-color: @ACCENT@;
+}
+QFrame#PendingDeployBanner {
+    background-color: @CONFLICT_BG@;
+    border: 1px solid @CONFLICT_BORDER@;
+    border-radius: 6px;
+}
+QFrame#PendingDeployBanner QLabel {
+    color: @CONFLICT_TEXT@;
+    font-weight: 600;
 }
 QLabel#BatchModeLabel {
     color: @ACCENT@;
@@ -828,7 +858,7 @@ QLabel#WorkspaceStatus[role="error"] { color: @ERROR_TEXT@; }
 QFrame#CandidatePreviewCanvas {
     background-color: @BG_APP@;
     border: 1px dashed @BORDER_STRONG@;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 QFrame#CandidatePreviewCanvas[fullscreen="true"] {
     background-color: @BG_ELEVATED@;
@@ -837,7 +867,7 @@ QFrame#CandidatePreviewCanvas[fullscreen="true"] {
 QLabel#PreviewFullscreenBadge {
     background-color: @ACCENT@;
     color: @ON_ACCENT@;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 2px 8px;
     font-weight: 600;
 }
@@ -870,7 +900,7 @@ QLabel#WorkspaceTitle {
 QListWidget#CategoryList {
     background-color: @BG_SURFACE@;
     border: 1px solid @BORDER@;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 QListWidget#CategoryList::item {
     min-height: 34px;

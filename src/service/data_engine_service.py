@@ -20,13 +20,20 @@ class DataEngineError(RuntimeError):
 class DataEngineClient:
     """Own one disposable worker and keep stale async results out of the UI."""
 
-    def __init__(self, timeout_seconds: float = 5.0) -> None:
+    def __init__(
+        self,
+        timeout_seconds: float = 5.0,
+        idle_timeout_seconds: float | None = 120.0,
+    ) -> None:
         self._lock = threading.RLock()
         self._io_lock = threading.Lock()
         self._process: subprocess.Popen | None = None
         self._request_id = 0
         self._generations: dict[str, int] = {}
         self._timeout_seconds = timeout_seconds
+        self._idle_timeout_seconds = idle_timeout_seconds
+        self._idle_timer: threading.Timer | None = None
+        self._active_requests = 0
         self._executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="data-engine")
         self._response_queue: queue.Queue[str] | None = None
         self._latest_pending: dict[
@@ -39,8 +46,37 @@ class DataEngineClient:
         with self._lock:
             if self._closed:
                 raise DataEngineError("数据引擎客户端已经关闭")
-        with self._io_lock:
-            return self._request_locked(operation, payload or {}, retry=True)
+            self._active_requests += 1
+            self._cancel_idle_timer_locked()
+        try:
+            with self._io_lock:
+                return self._request_locked(operation, payload or {}, retry=True)
+        finally:
+            with self._lock:
+                self._active_requests = max(0, self._active_requests - 1)
+                if not self._closed and self._active_requests == 0:
+                    self._reset_idle_timer_locked()
+
+    def _cancel_idle_timer_locked(self) -> None:
+        if self._idle_timer is not None:
+            self._idle_timer.cancel()
+            self._idle_timer = None
+
+    def _reset_idle_timer_locked(self) -> None:
+        self._cancel_idle_timer_locked()
+        if self._closed or self._idle_timeout_seconds is None or self._idle_timeout_seconds <= 0:
+            return
+        timer = threading.Timer(self._idle_timeout_seconds, self._on_idle_timeout)
+        timer.daemon = True
+        self._idle_timer = timer
+        timer.start()
+
+    def _on_idle_timeout(self) -> None:
+        with self._lock:
+            if self._closed or self._active_requests > 0 or self._latest_running:
+                return
+            self._idle_timer = None
+        self.stop_worker()
 
     def request_latest(
         self,
@@ -111,6 +147,8 @@ class DataEngineClient:
 
     def stop_worker(self) -> None:
         """Stop the disposable child while keeping this client reusable."""
+        with self._lock:
+            self._cancel_idle_timer_locked()
         with self._io_lock:
             process = self._process
             self._process = None
@@ -160,6 +198,7 @@ class DataEngineClient:
                 "sharded_lookup_text", "sharded_lookup_code",
                 "sharded_dictionary_entries_page",
                 "indexed_dictionary_entries_page",
+                "pinyin_convert",
             }:
                 return self._request_locked(operation, payload, retry=False)
             raise

@@ -9,6 +9,7 @@ from src.encoding.code_suggestions import infer_display_code, normalize_display_
 from src.repo.phrase_repo import Phrase
 from src.service.pinyin_service import PinyinService
 from src.utils.encoding import write_text_utf8
+from src.service.file_transaction import capture_revision
 
 DISPLAY_INI_FILENAME = "pinyin_display.ini"
 
@@ -27,6 +28,7 @@ class PinyinDisplayStore:
         return hashlib.sha1(value).hexdigest()
 
     def load(self) -> None:
+        self.loaded_revision = capture_revision(self.path)
         self._values = {}
         self._inferred = {}
         self._editor_inferred = {}
@@ -34,6 +36,8 @@ class PinyinDisplayStore:
             return
         parser = configparser.ConfigParser(interpolation=None)
         parser.read(self.path, encoding="utf-8")
+        if capture_revision(self.path) != self.loaded_revision:
+            raise RuntimeError(f"读取时拼音显示文件已变化，请重新载入：{self.path}")
         for section in parser.sections():
             text = parser.get(section, "text", fallback="")
             code = parser.get(section, "code", fallback="")
@@ -84,6 +88,10 @@ class PinyinDisplayStore:
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         write_text_utf8(self.path, self.serialized_text())
+        self.mark_saved()
+
+    def mark_saved(self) -> None:
+        self.loaded_revision = capture_revision(self.path)
 
     def serialized_text(self) -> str:
         parser = configparser.ConfigParser(interpolation=None)

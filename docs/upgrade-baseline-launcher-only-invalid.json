@@ -1,0 +1,1808 @@
+{
+  "python": "3.13.16 (tags/v3.13.16:cbc944f, Sep 30 2026, 19:17:50) [MSC v.1944 64 bit (AMD64)]",
+  "source": "F:\\VSC\\rime-config-tool\\Temp\\upgrade-baseline",
+  "data": "synthetic 1400-row dictionary, fresh index per run",
+  "cache": "fresh process/index; OS cache not flushed",
+  "runs": [
+    {
+      "run": 0,
+      "hosts": [
+        {
+          "mode": "direct-data",
+          "startup_to_ready_ms": 452.53220000086003,
+          "first_ping_ms": 448.77230000020063,
+          "hot_ping_ms": [
+            0.10240000119665638,
+            0.07020000157353934,
+            0.06290000055741984
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 7904,
+                "private_mib": 2.94921875,
+                "working_set_mib": 8.16796875,
+                "peak_working_set_mib": 8.16796875,
+                "peak_private_mib": 2.94921875,
+                "cpu_seconds": 0.03125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 594.5078000004287,
+          "entries": 1400,
+          "first_query_ms": 10.88270000036573,
+          "hot_query_ms": [
+            13.117000000420376,
+            12.832599999455852,
+            16.40689999840106
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": {
+            "pid": 7904,
+            "private_mib": 2.94921875,
+            "working_set_mib": 8.16796875,
+            "peak_working_set_mib": 8.16796875,
+            "peak_private_mib": 2.94921875,
+            "cpu_seconds": 0.03125
+          },
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 7904,
+                "private_mib": 2.94921875,
+                "working_set_mib": 8.16796875,
+                "peak_working_set_mib": 8.16796875,
+                "peak_private_mib": 2.94921875,
+                "cpu_seconds": 0.03125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": false,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        },
+        {
+          "mode": "entry-data",
+          "startup_to_ready_ms": 1121.202299998913,
+          "first_ping_ms": 1118.445399999473,
+          "hot_ping_ms": [
+            2.055500001006294,
+            0.18360000103712082,
+            0.13050000052317046
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 14392,
+                "private_mib": 2.94921875,
+                "working_set_mib": 8.16796875,
+                "peak_working_set_mib": 8.16796875,
+                "peak_private_mib": 2.94921875,
+                "cpu_seconds": 0.03125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 506.88369999988936,
+          "entries": 1400,
+          "first_query_ms": 9.443599999940488,
+          "hot_query_ms": [
+            9.652499998992425,
+            9.127200000875746,
+            9.101100000407314
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": {
+            "pid": 14392,
+            "private_mib": 2.94921875,
+            "working_set_mib": 8.16796875,
+            "peak_working_set_mib": 8.16796875,
+            "peak_private_mib": 2.94921875,
+            "cpu_seconds": 0.03125
+          },
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 14392,
+                "private_mib": 2.94921875,
+                "working_set_mib": 8.16796875,
+                "peak_working_set_mib": 8.16796875,
+                "peak_private_mib": 2.94921875,
+                "cpu_seconds": 0.03125,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": true,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        }
+      ],
+      "gui": {
+        "startup_ms": 5344.948399999339,
+        "startup": {
+          "window_seconds": 1.0,
+          "process_count": 1,
+          "processes": [
+            {
+              "pid": 12548,
+              "private_mib": 125.6171875,
+              "working_set_mib": 196.2734375,
+              "peak_working_set_mib": 196.56640625,
+              "peak_private_mib": 125.93359375,
+              "cpu_seconds": 2.09375,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "tray_idle": {
+          "window_seconds": 1.0,
+          "process_count": 1,
+          "processes": [
+            {
+              "pid": 12548,
+              "private_mib": 125.6171875,
+              "working_set_mib": 196.29296875,
+              "peak_working_set_mib": 196.56640625,
+              "peak_private_mib": 125.93359375,
+              "cpu_seconds": 2.109375,
+              "cpu_delta_seconds": 0.015625,
+              "cpu_percent_one_core": 1.5625
+            }
+          ]
+        },
+        "common_pages": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 12548,
+              "private_mib": 133.65625,
+              "working_set_mib": 206.12109375,
+              "peak_working_set_mib": 206.12109375,
+              "peak_private_mib": 133.65625,
+              "cpu_seconds": 2.5625,
+              "cpu_delta_seconds": 0.03125,
+              "cpu_percent_one_core": 3.125
+            },
+            {
+              "pid": 16196,
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "dictionary_page": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 12548,
+              "private_mib": 135.2265625,
+              "working_set_mib": 206.953125,
+              "peak_working_set_mib": 206.953125,
+              "peak_private_mib": 135.2734375,
+              "cpu_seconds": 2.671875,
+              "cpu_delta_seconds": 0.109375,
+              "cpu_percent_one_core": 10.9375
+            },
+            {
+              "pid": 16196,
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "dictionary_queried": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 12548,
+              "private_mib": 135.2265625,
+              "working_set_mib": 206.953125,
+              "peak_working_set_mib": 206.953125,
+              "peak_private_mib": 135.2734375,
+              "cpu_seconds": 2.671875,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 16196,
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "first_catalog_ms": 18.604800001412514,
+        "hot_catalog_ms": 13.487100000929786,
+        "schemes": [
+          "rime_frost"
+        ],
+        "returned_idle": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 12548,
+              "private_mib": 135.2265625,
+              "working_set_mib": 206.953125,
+              "peak_working_set_mib": 206.953125,
+              "peak_private_mib": 135.2734375,
+              "cpu_seconds": 2.6875,
+              "cpu_delta_seconds": 0.015625,
+              "cpu_percent_one_core": 1.5625
+            },
+            {
+              "pid": 16196,
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "preview": "unmeasured: synthetic fixture has no compiled dictionary/librime DLL"
+      }
+    },
+    {
+      "run": 1,
+      "hosts": [
+        {
+          "mode": "direct-data",
+          "startup_to_ready_ms": 533.7878000009368,
+          "first_ping_ms": 530.99900000052,
+          "hot_ping_ms": [
+            0.2113999998982763,
+            0.15359999997599516,
+            0.16489999870827887
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 11648,
+                "private_mib": 2.91796875,
+                "working_set_mib": 8.1484375,
+                "peak_working_set_mib": 8.1484375,
+                "peak_private_mib": 2.91796875,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 599.1345000002184,
+          "entries": 1400,
+          "first_query_ms": 70.21359999998822,
+          "hot_query_ms": [
+            56.883100000050035,
+            28.72200000092562,
+            27.15640000133135
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": {
+            "pid": 11648,
+            "private_mib": 2.91796875,
+            "working_set_mib": 8.1484375,
+            "peak_working_set_mib": 8.1484375,
+            "peak_private_mib": 2.91796875,
+            "cpu_seconds": 0.015625
+          },
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 11648,
+                "private_mib": 2.91796875,
+                "working_set_mib": 8.1484375,
+                "peak_working_set_mib": 8.1484375,
+                "peak_private_mib": 2.91796875,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": false,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        },
+        {
+          "mode": "entry-data",
+          "startup_to_ready_ms": 1006.4037000011012,
+          "first_ping_ms": 1003.9304000001721,
+          "hot_ping_ms": [
+            0.10229999861621764,
+            0.07369999912043568,
+            0.06829999983892776
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 10140,
+                "private_mib": 2.953125,
+                "working_set_mib": 8.171875,
+                "peak_working_set_mib": 8.171875,
+                "peak_private_mib": 2.953125,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 576.6438000009657,
+          "entries": 1400,
+          "first_query_ms": 9.792300001208787,
+          "hot_query_ms": [
+            9.60540000050969,
+            10.0626999992528,
+            10.828599999513244
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": {
+            "pid": 10140,
+            "private_mib": 2.953125,
+            "working_set_mib": 8.171875,
+            "peak_working_set_mib": 8.171875,
+            "peak_private_mib": 2.953125,
+            "cpu_seconds": 0.015625
+          },
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 10140,
+                "private_mib": 2.953125,
+                "working_set_mib": 8.171875,
+                "peak_working_set_mib": 8.171875,
+                "peak_private_mib": 2.953125,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": true,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        }
+      ],
+      "gui": {
+        "startup_ms": 5271.73539999967,
+        "startup": {
+          "window_seconds": 1.0,
+          "process_count": 1,
+          "processes": [
+            {
+              "pid": 9792,
+              "private_mib": 126.8671875,
+              "working_set_mib": 197.48046875,
+              "peak_working_set_mib": 197.75,
+              "peak_private_mib": 127.18359375,
+              "cpu_seconds": 2.078125,
+              "cpu_delta_seconds": 0.03125,
+              "cpu_percent_one_core": 3.125
+            }
+          ]
+        },
+        "tray_idle": {
+          "window_seconds": 1.0,
+          "process_count": 1,
+          "processes": [
+            {
+              "pid": 9792,
+              "private_mib": 126.8671875,
+              "working_set_mib": 197.5,
+              "peak_working_set_mib": 197.75,
+              "peak_private_mib": 127.18359375,
+              "cpu_seconds": 2.078125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "common_pages": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 9792,
+              "private_mib": 134.3125,
+              "working_set_mib": 206.8046875,
+              "peak_working_set_mib": 206.8046875,
+              "peak_private_mib": 134.3125,
+              "cpu_seconds": 2.546875,
+              "cpu_delta_seconds": 0.046875,
+              "cpu_percent_one_core": 4.6875
+            },
+            {
+              "pid": 13984,
+              "private_mib": 2.94921875,
+              "working_set_mib": 8.171875,
+              "peak_working_set_mib": 8.171875,
+              "peak_private_mib": 2.94921875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "dictionary_page": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 9792,
+              "private_mib": 135.90625,
+              "working_set_mib": 207.75390625,
+              "peak_working_set_mib": 207.77734375,
+              "peak_private_mib": 135.953125,
+              "cpu_seconds": 2.640625,
+              "cpu_delta_seconds": 0.09375,
+              "cpu_percent_one_core": 9.375
+            },
+            {
+              "pid": 13984,
+              "private_mib": 2.94921875,
+              "working_set_mib": 8.171875,
+              "peak_working_set_mib": 8.171875,
+              "peak_private_mib": 2.94921875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "dictionary_queried": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 9792,
+              "private_mib": 135.90625,
+              "working_set_mib": 207.75390625,
+              "peak_working_set_mib": 207.77734375,
+              "peak_private_mib": 135.953125,
+              "cpu_seconds": 2.640625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 13984,
+              "private_mib": 2.94921875,
+              "working_set_mib": 8.171875,
+              "peak_working_set_mib": 8.171875,
+              "peak_private_mib": 2.94921875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "first_catalog_ms": 13.257299999168026,
+        "hot_catalog_ms": 13.71130000006815,
+        "schemes": [
+          "rime_frost"
+        ],
+        "returned_idle": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 9792,
+              "private_mib": 135.90625,
+              "working_set_mib": 207.75390625,
+              "peak_working_set_mib": 207.77734375,
+              "peak_private_mib": 135.953125,
+              "cpu_seconds": 2.640625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 13984,
+              "private_mib": 2.94921875,
+              "working_set_mib": 8.171875,
+              "peak_working_set_mib": 8.171875,
+              "peak_private_mib": 2.94921875,
+              "cpu_seconds": 0.015625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "preview": "unmeasured: synthetic fixture has no compiled dictionary/librime DLL"
+      }
+    },
+    {
+      "run": 2,
+      "hosts": [
+        {
+          "mode": "direct-data",
+          "startup_to_ready_ms": 494.9658999994426,
+          "first_ping_ms": 492.4554999997781,
+          "hot_ping_ms": [
+            0.12080000124115031,
+            0.09990000035031699,
+            0.08309999975608662
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 16336,
+                "private_mib": 2.94140625,
+                "working_set_mib": 8.1640625,
+                "peak_working_set_mib": 8.1640625,
+                "peak_private_mib": 2.94140625,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 554.1346999998495,
+          "entries": 1400,
+          "first_query_ms": 10.855900000024121,
+          "hot_query_ms": [
+            9.802000000490807,
+            10.279699999955483,
+            7.95049999942421
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": {
+            "pid": 16336,
+            "private_mib": 2.94140625,
+            "working_set_mib": 8.1640625,
+            "peak_working_set_mib": 8.1640625,
+            "peak_private_mib": 2.94140625,
+            "cpu_seconds": 0.015625
+          },
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 16336,
+                "private_mib": 2.94140625,
+                "working_set_mib": 8.1640625,
+                "peak_working_set_mib": 8.1640625,
+                "peak_private_mib": 2.94140625,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": false,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        },
+        {
+          "mode": "entry-data",
+          "startup_to_ready_ms": 990.2500999996846,
+          "first_ping_ms": 987.7331999996386,
+          "hot_ping_ms": [
+            0.13620000027003698,
+            0.08929999967222102,
+            0.07609999920532573
+          ],
+          "idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 11672,
+                "private_mib": 2.95703125,
+                "working_set_mib": 8.171875,
+                "peak_working_set_mib": 8.171875,
+                "peak_private_mib": 2.95703125,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "index_build_ms": 546.3074999988748,
+          "entries": 1400,
+          "first_query_ms": 9.135700000115321,
+          "hot_query_ms": [
+            8.146899999701418,
+            10.517200000322191,
+            12.777599999026279
+          ],
+          "candidates": [
+            {
+              "text": "示例0",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 1000,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例7",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 993,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例14",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 986,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例21",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 979,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例28",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 972,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例35",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 965,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例42",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 958,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例49",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 951,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例56",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 944,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例63",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 937,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例70",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 930,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例77",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 923,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例84",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 916,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例91",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 909,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例98",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 902,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例105",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 895,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例112",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 888,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例119",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 881,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例126",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 874,
+              "quality": 1.2,
+              "match_kind": "full"
+            },
+            {
+              "text": "示例133",
+              "code": "xiangxing",
+              "source": "rime_frost",
+              "weight": 867,
+              "quality": 1.2,
+              "match_kind": "full"
+            }
+          ],
+          "after_task": {
+            "pid": 11672,
+            "private_mib": 2.95703125,
+            "working_set_mib": 8.171875,
+            "peak_working_set_mib": 8.171875,
+            "peak_private_mib": 2.95703125,
+            "cpu_seconds": 0.015625
+          },
+          "returned_idle": {
+            "window_seconds": 1.0,
+            "process_count": 1,
+            "processes": [
+              {
+                "pid": 11672,
+                "private_mib": 2.95703125,
+                "working_set_mib": 8.171875,
+                "peak_working_set_mib": 8.171875,
+                "peak_private_mib": 2.95703125,
+                "cpu_seconds": 0.015625,
+                "cpu_delta_seconds": 0.0,
+                "cpu_percent_one_core": 0.0
+              }
+            ]
+          },
+          "module_evidence": {
+            "qt_widgets": true,
+            "pypinyin": true
+          },
+          "stdout_pollution": []
+        }
+      ],
+      "gui": {
+        "startup_ms": 5482.347499999378,
+        "startup": {
+          "window_seconds": 1.0,
+          "process_count": 1,
+          "processes": [
+            {
+              "pid": 16020,
+              "private_mib": 126.80859375,
+              "working_set_mib": 196.2109375,
+              "peak_working_set_mib": 196.5,
+              "peak_private_mib": 127.125,
+              "cpu_seconds": 2.109375,
+              "cpu_delta_seconds": 0.015625,
+              "cpu_percent_one_core": 1.5625
+            }
+          ]
+        },
+        "tray_idle": {
+          "window_seconds": 1.0,
+          "process_count": 1,
+          "processes": [
+            {
+              "pid": 16020,
+              "private_mib": 126.80859375,
+              "working_set_mib": 196.23046875,
+              "peak_working_set_mib": 196.5,
+              "peak_private_mib": 127.125,
+              "cpu_seconds": 2.109375,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "common_pages": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 16020,
+              "private_mib": 134.3359375,
+              "working_set_mib": 205.65234375,
+              "peak_working_set_mib": 205.65234375,
+              "peak_private_mib": 134.3359375,
+              "cpu_seconds": 2.515625,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 8876,
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "dictionary_page": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 16020,
+              "private_mib": 136.14453125,
+              "working_set_mib": 206.71875,
+              "peak_working_set_mib": 206.73828125,
+              "peak_private_mib": 136.1953125,
+              "cpu_seconds": 2.578125,
+              "cpu_delta_seconds": 0.0625,
+              "cpu_percent_one_core": 6.25
+            },
+            {
+              "pid": 8876,
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "dictionary_queried": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 16020,
+              "private_mib": 136.14453125,
+              "working_set_mib": 206.71875,
+              "peak_working_set_mib": 206.73828125,
+              "peak_private_mib": 136.1953125,
+              "cpu_seconds": 2.578125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 8876,
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "first_catalog_ms": 22.17220000056841,
+        "hot_catalog_ms": 20.251699999789707,
+        "schemes": [
+          "rime_frost"
+        ],
+        "returned_idle": {
+          "window_seconds": 1.0,
+          "process_count": 2,
+          "processes": [
+            {
+              "pid": 16020,
+              "private_mib": 136.14453125,
+              "working_set_mib": 206.71875,
+              "peak_working_set_mib": 206.73828125,
+              "peak_private_mib": 136.1953125,
+              "cpu_seconds": 2.578125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            },
+            {
+              "pid": 8876,
+              "private_mib": 2.9453125,
+              "working_set_mib": 8.16796875,
+              "peak_working_set_mib": 8.16796875,
+              "peak_private_mib": 2.9453125,
+              "cpu_seconds": 0.03125,
+              "cpu_delta_seconds": 0.0,
+              "cpu_percent_one_core": 0.0
+            }
+          ]
+        },
+        "preview": "unmeasured: synthetic fixture has no compiled dictionary/librime DLL"
+      }
+    }
+  ]
+}

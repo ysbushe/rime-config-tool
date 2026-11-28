@@ -37,3 +37,20 @@ def test_navigation_shell_replaces_lazy_page_at_stable_index(qapp):
     assert shell.currentIndex() == 1
     assert shell.widget(1) is replacement
     assert shell._sidebar.item(1).text() == "设置与维护"
+
+
+def test_navigation_shell_renders_uniform_icons_across_themes(qapp):
+    from src.ui.theme import apply_theme
+
+    shell = NavigationShell()
+    titles = ("词库工作台", "词典中心", "词库维护", "输入习惯", "符号管理", "设置")
+    for title in titles:
+        shell.addTab(QWidget(), title)
+
+    for theme_name in ("light", "dark", "ink"):
+        apply_theme(theme_name)
+        shell.refresh_theme_icons()
+        for index in range(len(titles)):
+            icon = shell._sidebar.item(index).icon()
+            assert not icon.isNull()
+            assert not icon.pixmap(18, 18).isNull()

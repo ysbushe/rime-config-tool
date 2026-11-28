@@ -9,19 +9,12 @@ _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
-from src.app_context import AppContext  # noqa: E402
-from src.settings import Settings  # noqa: E402
-from src.ui.main_window import MainWindow  # noqa: E402
-from src.config.paths import user_config_dir  # noqa: E402
-from src.utils.logger import get_logger  # noqa: E402
-
-logger = get_logger(__name__)
-
 
 def _update_completion_request(
     argv: list[str],
 ) -> tuple[str, str, Path] | None:
     """Read and validate the private restart arguments emitted by the updater."""
+    from src.config.paths import user_config_dir
     try:
         completed_at = argv.index("--update-completed")
         marker_at = argv.index("--update-marker")
@@ -47,6 +40,7 @@ def _prewarm_quick_add_dialog(context: AppContext) -> None:
     from time import perf_counter
     from PySide6.QtCore import QCoreApplication, QEvent
     from src.ui.quick_add_dialog import QuickAddDialog
+    from src.utils.logger import get_logger
 
     started = perf_counter()
     dialog = QuickAddDialog(
@@ -61,7 +55,7 @@ def _prewarm_quick_add_dialog(context: AppContext) -> None:
     dialog.dispose()
     dialog.deleteLater()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
-    logger.info(
+    get_logger(__name__).info(
         "快速收藏：启动期弹窗样式预热 elapsed_ms=%.1f",
         (perf_counter() - started) * 1000,
     )
@@ -76,7 +70,12 @@ def main() -> int:
     if "--data-engine-host" in sys.argv:
         from src.service.data_engine_host import run
         return run()
-    from PySide6.QtCore import QTimer
+    from src.app_context import AppContext
+    from src.settings import Settings
+    from src.ui.main_window import MainWindow
+    from src.utils.logger import get_logger
+    logger = get_logger(__name__)
+    from PySide6.QtCore import QObject, QTimer, Signal
     from PySide6.QtWidgets import QApplication
 
     from src.service.single_instance import SingleInstanceGuard
@@ -108,7 +107,8 @@ def main() -> int:
         background_tasks_enabled=not gui_test,
         update_completion_pending=update_completion is not None,
     )
-    _prewarm_quick_add_dialog(context)
+    if not start_minimized:
+        _prewarm_quick_add_dialog(context)
     if start_minimized:
         # Create the native handle before hiding. A never-shown Qt window may
         # not be recoverable through a later tray or single-instance request.
@@ -140,15 +140,12 @@ def main() -> int:
         completion_poll.timeout.connect(show_update_result_when_confirmed)
         completion_poll.start()
 
-    wake_timer = QTimer(app)
+    class _WakeupBridge(QObject):
+        wakeup = Signal()
 
-    def restore_existing_window() -> None:
-        if instance_guard.consume_wakeup():
-            window.show_main()
-
-    wake_timer.timeout.connect(restore_existing_window)
-    # IPC activation is not latency-sensitive; halve idle wakeups without a visible delay.
-    wake_timer.start(400)
+    wake_bridge = _WakeupBridge(app)
+    wake_bridge.wakeup.connect(window.show_main)
+    instance_guard.start_wakeup_listener(wake_bridge.wakeup.emit)
 
     mode = ("GUI测试" if gui_test else
             "开机自启最小化" if start_minimized else "普通启动")
@@ -156,7 +153,6 @@ def main() -> int:
     try:
         return app.exec()
     finally:
-        wake_timer.stop()
         context.shutdown()
         instance_guard.release()
 
@@ -165,5 +161,6 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as exc:
-        logger.exception("应用异常退出：%s", exc)
+        from src.utils.logger import get_logger
+        get_logger(__name__).exception("应用异常退出：%s", exc)
         sys.exit(1)

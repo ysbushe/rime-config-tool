@@ -56,6 +56,7 @@ from src.service.rime_patch_service import RimePatchService
 from src.service.system_idle import system_idle_seconds
 from src.service.wanxiang_update_service import WanxiangUpdateService
 from src.utils.logger import get_logger
+from src.utils.memory import trim_process_working_set
 
 logger = get_logger(__name__)
 
@@ -111,6 +112,10 @@ class MainWindow(QMainWindow):
         self._preview_warmup_timer = QTimer(self)
         self._preview_warmup_timer.setInterval(2000)
         self._preview_warmup_timer.timeout.connect(self._try_optional_preview_warmup)
+        self._tray_trim_timer = QTimer(self)
+        self._tray_trim_timer.setSingleShot(True)
+        self._tray_trim_timer.setInterval(1500)
+        self._tray_trim_timer.timeout.connect(self._trim_when_hidden)
         self._hide_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         self._hide_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._hide_shortcut.activated.connect(self.hide)
@@ -528,7 +533,17 @@ class MainWindow(QMainWindow):
         self._symbols_widget: SymbolsConfigWidget | None = None
         self._settings_widget: SettingsWidget | None = None
         self._dictionary_widget: DictionaryCenterDialog | None = None
-        self._maintenance_widget = LibraryMaintenanceWidget(self._phrase_manager, self._tabs)
+        self._maintenance_widget = LibraryMaintenanceWidget(
+            self._phrase_manager,
+            self._tabs,
+            settings=ctx.settings,
+            backup=ctx.backup_service,
+            environment_provider=lambda: self._ctx.active_scheme,
+        )
+        if self._maintenance_widget.backup_panel is not None:
+            self._maintenance_widget.backup_panel.backupRestored.connect(
+                self._on_backup_restored
+            )
         self._input_widget: InputHabitsWidget | None = None
         self._dictionary_scope = "all"
         self._dictionary_placeholder = QWidget()
@@ -539,6 +554,9 @@ class MainWindow(QMainWindow):
         self._phrase_manager.editCompleted.connect(self._on_edit_completed)
         self._phrase_manager.manualDeploymentCompleted.connect(
             self._on_manual_deployment_completed
+        )
+        self._phrase_manager.autoDeploymentCompleted.connect(
+            self._on_auto_deployment_completed
         )
 
         self._tabs.addTab(self._phrase_manager, _TABS[TAB_LIBRARY])
@@ -629,6 +647,11 @@ class MainWindow(QMainWindow):
         self._show_result_bubble(ok, message)
 
     def _on_edit_completed(self, ok: bool, message: str) -> None:
+        self._show_result_bubble(ok, message)
+
+    def _on_auto_deployment_completed(self, ok: bool, message: str) -> None:
+        if self._symbols_widget is not None:
+            self._symbols_widget.show_deployment_result(ok, message)
         self._show_result_bubble(ok, message)
 
     def _sync_autostart_state(self) -> bool:
@@ -836,7 +859,7 @@ class MainWindow(QMainWindow):
             self._input_widget = InputHabitsWidget(
                 self._patch_service,
                 self._current_environment,
-                self._phrase_manager.request_manual_deploy,
+                lambda: self._phrase_manager.request_manual_deploy(rerun_if_running=True),
                 self._tabs,
             )
             self._replace_lazy_tab(TAB_INPUT, self._input_widget, _TABS[TAB_INPUT])
@@ -914,6 +937,8 @@ class MainWindow(QMainWindow):
             return
         if index == TAB_DICTIONARIES:
             self._ensure_dictionary_widget()
+        elif index == TAB_MAINTENANCE:
+            self._maintenance_widget.refresh()
         elif index == TAB_INPUT:
             self._ensure_input_widget()
         elif index == TAB_SYMBOLS:
@@ -1067,6 +1092,8 @@ class MainWindow(QMainWindow):
     def _on_manual_deployment_completed(self, ok: bool, message: str) -> None:
         if self._input_widget is not None:
             self._input_widget.show_deployment_result(ok, message)
+        if self._symbols_widget is not None:
+            self._symbols_widget.show_deployment_result(ok, message)
         service = getattr(self, "_wanxiang_background_pending_service", None)
         if service is not None:
             mode = self._wanxiang_background_mode
@@ -1146,6 +1173,7 @@ class MainWindow(QMainWindow):
         # QApplication.setStyleSheet 不会自动重算该控件，故主题切换后主动 restyle。
         # 必须在 apply_theme 之后调用，使 accent_color() 已是新主题值。
         self._phrase_manager.refresh_visuals()
+        self._tabs.refresh_theme_icons()
 
     def _reattach_repos(self) -> None:
         """Rime 目录 / 沙盒模式变化后，将页面数据源指向重建后的仓储。"""
@@ -1166,6 +1194,11 @@ class MainWindow(QMainWindow):
             )
         if self._settings_widget is not None:
             self._settings_widget.set_schema_repo(self._ctx.schema_repo)
+        self._maintenance_widget.refresh()
+
+    def _on_backup_restored(self, new_dir: str) -> None:
+        self._on_rime_dir_changed(new_dir)
+        self._phrase_manager.mark_deploy_needed("已恢复备份文件，尚未部署生效。")
 
     def _on_rime_dir_changed(self, new_dir: str) -> None:
         if not self._phrase_manager.confirm_discard_changes("切换 Rime 目录"):
@@ -1222,7 +1255,7 @@ class MainWindow(QMainWindow):
             self._select_tab(TAB_SETTINGS)
             QMessageBox.warning(
                 self, "未设置 Rime 目录",
-                "未检测到有效的 Rime 用户目录，请到「设置」页手动指定。",
+                self._ctx.settings.rime_path_warning or "未检测到有效的 Rime 用户目录，请到「设置」页手动指定。",
             )
 
     def keyPressEvent(self, event) -> None:
@@ -1278,6 +1311,8 @@ class MainWindow(QMainWindow):
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
+        if hasattr(self, "_tray_trim_timer"):
+            self._tray_trim_timer.stop()
         if hasattr(self, "_environment_monitor"):
             self._environment_monitor.set_window_visible(True)
 
@@ -1285,6 +1320,12 @@ class MainWindow(QMainWindow):
         super().hideEvent(event)
         if hasattr(self, "_environment_monitor"):
             self._environment_monitor.set_window_visible(False)
+        if hasattr(self, "_tray_trim_timer") and not self._disposed:
+            self._tray_trim_timer.start()
+
+    def _trim_when_hidden(self) -> None:
+        if not self._disposed and not self.isVisible():
+            trim_process_working_set()
     def closeEvent(self, event) -> None:
         if self._disposed:
             event.accept()
@@ -1318,6 +1359,7 @@ class MainWindow(QMainWindow):
             self._index_status_timer,
             self._deferred_index_timer,
             self._preview_warmup_timer,
+            self._tray_trim_timer,
         ):
             timer.stop()
         self._environment_monitor.stop()

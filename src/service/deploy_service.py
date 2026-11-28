@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 from src.utils.logger import get_logger
+from src.config.paths import local_appdata_dir
 
 logger = get_logger(__name__)
 
@@ -117,7 +118,7 @@ class DeployService:
             # no reliable process name to probe in that case, but a short
             # settle period still avoids an immediate consecutive deployment.
             time.sleep(2.0)
-            return True, "部署已完成；未找到算法服务程序，无法自动确认其状态。"
+            return False, "部署器已完成；未找到算法服务程序，无法自动确认其状态。"
 
         deadline = time.monotonic() + _SERVER_READY_TIMEOUT_SECONDS
         stable_polls = 0
@@ -150,7 +151,8 @@ class DeployService:
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 timeout=4,
             )
-        except Exception:
+        except Exception as exc:
+            logger.debug("查询 WeaselServer 进程状态失败：%s", exc)
             return None
         if result.returncode != 0:
             return None
@@ -163,9 +165,14 @@ class DeployService:
         # 1) 用户手动指定优先
         manual = getattr(self._settings, "deployer_path", "") if self._settings else ""
         manual = (manual or "").strip()
-        if manual and Path(manual).exists():
-            logger.info("使用手动指定的部署器：%s", manual)
-            return str(manual)
+        if manual:
+            if Path(manual).is_file():
+                logger.info("使用手动指定的部署器：%s", manual)
+                return str(manual)
+            logger.warning("手动部署器路径不可用，请重新选择：%s", manual)
+            return None
+        if os.environ.get("RIME_CONFIG_USER_ROOT"):
+            return None
 
         # 2) 注册表 WeaselRoot
         try:
@@ -181,8 +188,8 @@ class DeployService:
                             return str(cand)
                     except OSError:
                         continue
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("读取注册表 WeaselRoot 失败：%s", exc)
 
         # 3) 扩展递归搜索
         exe = self._search_exe()
@@ -193,8 +200,8 @@ class DeployService:
     def _search_exe(self) -> Optional[str]:
         """Probe bounded known layouts; never recursively scan user profiles."""
         candidates: List[Path] = []
-        for env_key in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
-            value = os.environ.get(env_key)
+        roots = [os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), local_appdata_dir()]
+        for value in roots:
             if not value:
                 continue
             root = Path(value)

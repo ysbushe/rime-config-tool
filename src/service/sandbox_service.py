@@ -55,6 +55,10 @@ class SandboxService:
         否则返回真实目录。
         """
         real = self._settings.rime_dir
+        validator = getattr(self._settings, "is_rime_dir_valid", None)
+        if callable(validator) and not validator():
+            self._prepared_source = None
+            return ""
         if not (self._settings.sandbox_mode and real and Path(real).is_dir()):
             self._prepared_source = None
             return real

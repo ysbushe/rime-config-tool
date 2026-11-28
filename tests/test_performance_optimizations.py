@@ -78,9 +78,9 @@ def test_preview_first_query_is_fast_then_debounced(qapp) -> None:
     assert not panel._request_timer.isActive()
 
 
-def test_preview_engine_stays_warm_for_ten_minutes() -> None:
+def test_preview_engine_stays_warm_for_two_minutes() -> None:
     service = RimePreviewService("C:/Rime")
-    assert service._idle_timeout_seconds == 10 * 60
+    assert service._idle_timeout_seconds == 2 * 60
 
 
 def test_deploy_invalidation_does_not_immediately_warm_preview(monkeypatch) -> None:
@@ -228,20 +228,11 @@ def test_main_navigation_excludes_frozen_candidate_appearance(qapp, app_context)
     qapp.processEvents()
 
 
-def test_slow_dictionary_catalog_does_not_block_settings_construction(
-    qapp, app_context, monkeypatch,
+def test_settings_construction_stays_fast(
+    qapp, app_context,
 ) -> None:
     from src.ui.settings_widget import SettingsWidget
 
-    release = threading.Event()
-
-    def slow_snapshot(_base):
-        release.wait(2)
-        return {"schemes": (), "catalogs": {}, "extensions": {
-            "english": (), "mixed": (), "display": (),
-        }}
-
-    monkeypatch.setattr(SettingsWidget, "_build_dictionary_snapshot", slow_snapshot)
     started = perf_counter()
     widget = SettingsWidget(
         app_context.settings, app_context.autostart,
@@ -250,9 +241,6 @@ def test_slow_dictionary_catalog_does_not_block_settings_construction(
     )
     elapsed = perf_counter() - started
 
-    release.set()
-    # The contract is that construction does not wait for the two-second scan.
-    # Qt stylesheet polishing can vary substantially under the full Windows suite.
     assert elapsed < 1.5
     widget.close()
 
@@ -269,7 +257,7 @@ def test_settings_are_split_into_stable_task_sections(qapp, app_context) -> None
     assert [
         widget._sections.tabText(index)
         for index in range(widget._sections.count())
-    ] == ["常规", "词典与文件", "备份与恢复", "诊断与更新"]
+    ] == ["常规", "更新与诊断"]
     widget.close()
 
 
@@ -299,3 +287,23 @@ def test_normal_launch_index_refresh_waits_for_system_idle(
     ensure.assert_not_called()
     assert window._deferred_index_timer.isActive()
     window.dispose()
+
+
+def test_pinyin_service_avoids_eager_pypinyin_import_and_monitor_pauses_when_hidden(qapp, temp_rime_dir) -> None:
+    import sys
+    from src.service.pinyin_service import PinyinService
+    from src.ui.rime_environment_monitor import RimeEnvironmentMonitor
+
+    sys.modules.pop("pypinyin", None)
+    service = PinyinService()
+    assert service.available is True
+    assert "pypinyin" not in sys.modules
+
+    monitor = RimeEnvironmentMonitor(lambda: str(temp_rime_dir))
+    monitor.start()
+    assert monitor._timer.isActive()
+    monitor.set_window_visible(False)
+    assert not monitor._timer.isActive()
+    monitor.set_window_visible(True)
+    assert monitor._timer.isActive()
+    monitor.stop()

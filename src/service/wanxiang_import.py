@@ -39,6 +39,15 @@ class ImportExecutionError(RuntimeError):
     """The import could not be committed or verified and was rolled back."""
 
 
+def _recovery_message(error: Exception, deploy: Callable) -> str:
+    try:
+        ok, detail = deploy()
+        recovery = f"恢复部署完成：{detail}" if ok else f"恢复后的部署失败或无法验证：{detail}"
+    except Exception as exc:
+        recovery = f"恢复后的部署失败：{exc}"
+    return f"导入失败：{error}；已恢复原文件；{recovery}"
+
+
 @dataclass(frozen=True)
 class FileFingerprint:
     exists: bool
@@ -474,13 +483,7 @@ class WanxiangImportService:
                 raise ImportExecutionError(
                     f"{exc}；检测到外部修改，未覆盖 {names}。请使用事务快照人工核对：{snapshot}"
                 ) from exc
-            try:
-                self._deploy()
-            except Exception:
-                pass
-            if isinstance(exc, ImportExecutionError):
-                raise
-            raise ImportExecutionError(f"导入失败，已恢复原文件：{exc}") from exc
+            raise ImportExecutionError(_recovery_message(exc, self._deploy)) from exc
 
     def _snapshot(self, paths: Iterable[Path]) -> Path:
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -630,13 +633,7 @@ class DirectSchemeImportService:
                 raise ImportExecutionError(
                     f"{exc}；检测到外部修改，未覆盖目标文件。请核对事务快照：{snapshot}"
                 ) from exc
-            try:
-                self._deploy()
-            except Exception:
-                pass
-            if isinstance(exc, ImportExecutionError):
-                raise
-            raise ImportExecutionError(f"导入失败，已恢复原文件：{exc}") from exc
+            raise ImportExecutionError(_recovery_message(exc, self._deploy)) from exc
 
     def _snapshot(self, paths: Iterable[Path]) -> Path:
         return WanxiangImportService._snapshot(self, paths)

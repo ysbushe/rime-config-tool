@@ -129,7 +129,7 @@ def test_frozen_theme_parses_after_relocation_to_unicode_path(tmp_path, monkeypa
     image = QImage(dialog.size(), QImage.Format.Format_ARGB32)
     image.fill(0)
     dialog.render(image)
-    assert image.pixelColor(4, 4).name().upper() == "#F3F3F3"
+    assert image.pixelColor(4, 4).name().upper() == "#EAEFF5"
 
 
 def test_apply_theme_sets_dialog_fallback_palette(qapp) -> None:
@@ -137,12 +137,12 @@ def test_apply_theme_sets_dialog_fallback_palette(qapp) -> None:
     light_dialog = QDialog()
     qapp.sendEvent(light_dialog, theme.QEvent(theme.QEvent.Type.Polish))
     assert light_dialog.testAttribute(theme.Qt.WidgetAttribute.WA_StyledBackground)
-    assert light_dialog.palette().color(QPalette.ColorRole.Window).name().upper() == "#F3F3F3"
+    assert light_dialog.palette().color(QPalette.ColorRole.Window).name().upper() == "#EAEFF5"
     assert light_dialog.palette().color(QPalette.ColorRole.WindowText).name().upper() == "#1B1B1B"
 
     apply_theme("dark")
     dark_dialog = QDialog()
-    assert dark_dialog.palette().color(QPalette.ColorRole.Window).name().upper() == "#1A1A1A"
+    assert dark_dialog.palette().color(QPalette.ColorRole.Window).name().upper() == "#14171C"
 
 
 def test_accent_and_conflict_follow_theme(qapp) -> None:
@@ -154,7 +154,7 @@ def test_accent_and_conflict_follow_theme(qapp) -> None:
     assert conflict_background().name().upper() == "#2E2519"
     apply_theme("ink")
     assert accent_color() == "#2F5D50"
-    assert conflict_background().name().upper() == "#F8E7E2"
+    assert conflict_background().name().upper() == "#F6EFE0"
 
 
 def test_ink_decor_visibility_follows_theme(qapp) -> None:
