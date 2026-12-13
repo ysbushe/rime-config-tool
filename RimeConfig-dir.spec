@@ -24,6 +24,7 @@ common_datas = [
 common_hiddenimports = [
     'src', 'src.config', 'src.utils', 'src.encoding', 'src.repo',
     'src.service', 'src.service.hotkey_backends', 'src.ui', 'pypinyin', 'yaml',
+    'encodings.idna', 'stringprep', 'unicodedata',
 ]
 common_excludes = [
     'PySide6.QtWebEngineCore', 'PySide6.QtWebEngineWidgets', 'PySide6.QtWebChannel',

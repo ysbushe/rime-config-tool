@@ -246,3 +246,10 @@ def test_update_refuses_mismatched_package_type(monkeypatch, tmp_path: Path) -> 
 
     assert ok is False
     assert "不匹配" in message
+
+
+def test_dir_spec_explicitly_includes_idna_codecs() -> None:
+    spec_text = (Path(__file__).resolve().parents[1] / "RimeConfig-dir.spec").read_text(encoding="utf-8")
+    for module in ("'encodings.idna'", "'stringprep'", "'unicodedata'"):
+        assert module in spec_text
+    assert "api.github.com".encode("idna") == b"api.github.com"
