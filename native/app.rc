@@ -1,0 +1,29 @@
+1 ICON "assets/app.ico"
+
+1 VERSIONINFO
+FILEVERSION 2,1,0,0
+PRODUCTVERSION 2,1,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "ysbushe"
+            VALUE "FileDescription", "RIME 配置小工具（原生版）"
+            VALUE "FileVersion", "2.1.0.0"
+            VALUE "InternalName", "RimeConfigNative"
+            VALUE "OriginalFilename", "RimeConfig.exe"
+            VALUE "ProductName", "RIME 配置小工具"
+            VALUE "ProductVersion", "2.1.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

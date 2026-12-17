@@ -18,6 +18,7 @@ venv/
 build/
 dist/
 *.spec.bak
+native/target/
 
 # Runtime files
 *.log

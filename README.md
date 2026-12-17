@@ -4,6 +4,17 @@
 
 ![词库管理主界面](docs/images/01-library-management.png)
 
+## v2.1.0 更新
+
+- **专属应用与托盘图标**：全新设计并内置多分辨率 `app.ico`（16–256 px）与 Windows `VERSIONINFO` 版本信息，主窗口标题栏、任务栏、文件属性及右下角系统托盘统一展示专属图标，支持 `TaskbarCreated` 断连自动重建。
+- **采集与部署状态双保险气泡提示**：在快捷采集/修改词条保存、输入习惯/符号保存、小狼毫重新部署完成（成功/失败）及热更新重启后，同步发送 **Windows 原生托盘气泡**与**右下角轻量不抢焦点浮动提示**，专注/勿扰模式下亦不错过反馈。
+- **原生 GitHub 单文件热更新**：内置纯 Rust FIPS 180-4 SHA-256 校验与 WinHTTP 流式下载，检查到新版后支持应用内下载、PE 头与摘要校验、Windows 原位重命名热替换、异常自动回滚及重启后清理旧文件。
+
+## v2.0.0 原生架构重构
+
+- **技术栈全面原生化**：核心引擎与桌面界面由 Python + PySide6 重构为 **Rust + 原生 Win32 API + 内置 SQLite WAL + Windows WinHTTP**，单文件绿版仅约 **2.2 MB**，冷启动约 **100 ms**、常驻私有内存约 **3.5–12 MB**、最小化至托盘后工作集自动裁剪至 **< 1 MB**。
+- **功能整合精简**：统一“新增 / 编辑 / 多编码维护 / 候选模拟调序”弹窗（含 2×2 宽推荐编码按钮与悬停完整编码提示）；`Ctrl+K` 全局命令与词条直达面板；原生快捷键录制与系统级冲突检测；内置按需输入诊断窗（无需独立诊断 EXE）；本地毫秒级候选排序模拟与全量词典浏览筛选。
+
 ## v0.10.3 更新
 
 - **界面收口与视觉统一**：设置页精简为「常规」「更新与诊断」两页，「备份与恢复」并入「词库维护」；统一 6 枚主题自适应线性 SVG 侧栏图标；优化浅色/深色/水墨层次对比、字体渲染与三档同心圆角。
@@ -181,9 +192,10 @@ RIME 配置小工具最初也是为解决这一痛点而开发。它尝试为个
 
 | 文件 | 适用方式 |
 | --- | --- |
-| `RimeConfig-portable.zip` | 目录式便携版。解压后运行其中的 `RimeConfig.exe`；支持应用内“检查更新”。 |
+| `RimeConfig.exe` | 原生单文件绿色版（约 2.2 MB，v2.0+）。直接运行即可，支持应用内一键校验并热更新重启。 |
+| `RimeConfig-portable.zip` | 历史 Python 目录便携版（v0.10.x）。解压后运行其中的 `RimeConfig.exe`。 |
 
-> 自 v0.10.1 起不再提供单文件版（`RimeConfig.exe` 单文件包）；仍在使用单文件版的用户请下载目录便携版手动迁移一次。
+> 自 v2.0.0 起全面切换为原生单文件 `RimeConfig.exe`；仍在使用旧版目录便携版（v0.10.x）的用户请下载新版 `RimeConfig.exe` 手动覆盖或迁移一次，之后可直接使用应用内原生热更新。
 
 程序面向 Windows 10/11 和小狼毫 Rime 用户。首次启动时会自动尝试寻找 Rime 用户目录；未识别时，可在“设置”页面手动选择。
 
@@ -217,6 +229,15 @@ RIME 配置小工具最初也是为解决这一痛点而开发。它尝试为个
 
 ## 开发与测试
 
+### 原生版（Rust + Win32，`native/`）
+
+```powershell
+cargo test --manifest-path native/Cargo.toml
+cargo build --release --manifest-path native/Cargo.toml
+```
+
+### 历史 Python 版（`src/`）
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
@@ -224,23 +245,17 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m src.main
 ```
 
-目录式打包（唯一发布形态，已摒弃单文件版）：
-
-```powershell
-.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean RimeConfig-dir.spec
-```
-
 ## 版本与说明
 
-当前版本：`v0.10.3`
+当前版本：`v2.1.0`
 
 - [用户说明](docs/USER_GUIDE.md)
 - [更新记录](docs/RELEASE_NOTES.md)
 - [GitHub Releases](https://github.com/ysbushe/rime-config-tool/releases/latest)
 
-### 按需输入诊断程序
+### 按需输入诊断
 
-输入诊断已剥离为独立的 `RimeInputDiagnostics.exe`。主程序启动后不会加载或运行监控；只有在“设置 → 输入诊断（按需运行）”中点击“启动输入诊断”时才会拉起，关闭诊断窗口后监控随即停止。
+输入诊断已直接内置于原生主程序中，默认不常驻运行或监控按键；只有在“设置 → 启动按需输入诊断”时才会打开诊断窗，关闭后随即停止。
 
 诊断日志位于 `%LOCALAPPDATA%\RimeConfig\diagnostics\input-events.jsonl`，超过 2 MB 自动轮换。日志只包含进程名、窗口类与矩形、前台进程、鼠标位置和 Ctrl/Alt/Shift/Win 状态；不会读取窗口标题、实际按键、剪贴板或 Rime 组词内容。
 
