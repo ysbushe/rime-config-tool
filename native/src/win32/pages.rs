@@ -466,7 +466,7 @@ impl PagesHost {
         let set_auto_deploy = mk_check(parent, "保存词库或配置后自动触发重新部署", ID_SET_AUTO_DEPLOY, theme);
         let set_hotkey_en = mk_check(parent, "启用全局热键选词收藏：", ID_SET_HOTKEY_EN, theme);
         let set_hotkey_combo = mk_edit(parent, "Ctrl+Alt+Q", ID_SET_HOTKEY_COMBO, 0, theme);
-        let set_hotkey_record = mk_btn(parent, "按键录制", ID_SET_HOTKEY_RECORD, theme);
+        let set_hotkey_record = mk_btn(parent, "确定", ID_SET_HOTKEY_RECORD, theme);
         let set_hotkey_check = mk_btn(parent, "检测冲突", ID_SET_HOTKEY_CHECK, theme);
         let set_hotkey_status = mk_label(parent, "热键状态：未检测", ID_SET_HOTKEY_STATUS, theme);
         let set_autostart = mk_check(parent, "开机静默启动并驻留系统托盘（极低内存占用）", ID_SET_AUTOSTART, theme);
@@ -781,9 +781,9 @@ impl PagesHost {
 
         let _ = MoveWindow(self.set_auto_deploy, x, y3 + s(44), s(440), s(24), true);
         let _ = MoveWindow(self.set_hotkey_en, x, y3 + s(78), s(216), s(24), true);
-        let _ = MoveWindow(self.set_hotkey_combo, x + s(222), y3 + s(76), s(166), s(28), true);
-        let _ = MoveWindow(self.set_hotkey_record, x + s(396), y3 + s(75), s(112), s(28), true);
-        let _ = MoveWindow(self.set_hotkey_check, x + s(514), y3 + s(75), s(94), s(28), true);
+        let _ = MoveWindow(self.set_hotkey_combo, x + s(222), y3 + s(76), s(186), s(28), true);
+        let _ = MoveWindow(self.set_hotkey_record, x + s(416), y3 + s(75), s(76), s(28), true);
+        let _ = MoveWindow(self.set_hotkey_check, x + s(500), y3 + s(75), s(94), s(28), true);
         let _ = MoveWindow(
             self.set_hotkey_status,
             x + s(222),
@@ -919,13 +919,9 @@ impl PagesHost {
 
     pub unsafe fn load_settings(&self, settings: &Settings, detected_deployer: Option<&PathBuf>) {
         set_window_text(self.set_rime_dir, &settings.rime_dir());
-        let dep = if settings.deployer_path().is_empty() {
-            detected_deployer
-                .map(|p| p.to_string_lossy().to_string())
-                .unwrap_or_default()
-        } else {
-            settings.deployer_path()
-        };
+        let dep = detected_deployer
+            .map(|p| p.to_string_lossy().to_string())
+            .unwrap_or_else(|| settings.deployer_path());
         set_window_text(self.set_deployer, &dep);
         set_window_text(self.set_backup_dir, &settings.backup_dir());
         set_window_text(self.set_backup_count, &settings.backup_count().to_string());

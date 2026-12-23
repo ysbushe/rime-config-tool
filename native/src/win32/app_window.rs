@@ -71,7 +71,7 @@ use crate::core::update::{
 use super::clipboard::capture_selected_text;
 use super::command_palette::{show_command_palette, PaletteAction};
 use super::diagnostics_dialog::show_diagnostics_dialog;
-use super::hotkey::{check_hotkey_conflict, format_hotkey_from_vk, parse_hotkey};
+use super::hotkey::{check_hotkey_conflict, parse_hotkey};
 use super::pages::*;
 use super::phrase_dialog::{show_phrase_dialog, PhraseDialogInput, PhraseDialogMode};
 use super::single_instance::{SingleInstance, WM_APP_WAKE_WINDOW};
@@ -203,7 +203,6 @@ struct AppState {
     pages: Option<PagesHost>,
     tray_added: bool,
     hotkey_registered: bool,
-    hotkey_recording: bool,
     registered_hotkey_canonical: Option<String>,
     hotkey_status_text: String,
     list_cell_buf: Vec<u16>,
@@ -270,7 +269,6 @@ impl AppState {
             pages: None,
             tray_added: false,
             hotkey_registered: false,
-            hotkey_recording: false,
             registered_hotkey_canonical: None,
             hotkey_status_text: "热键状态：未检测".into(),
             list_cell_buf: Vec::with_capacity(128),
@@ -864,31 +862,6 @@ pub fn run_app(
 
 unsafe fn handle_keydown(state: &mut AppState, vk: u32) -> bool {
     let ctrl = (GetKeyState(0x11) as u16 & 0x8000) != 0;
-    let alt = (GetKeyState(0x12) as u16 & 0x8000) != 0;
-    let shift = (GetKeyState(0x10) as u16 & 0x8000) != 0;
-    let win = ((GetKeyState(0x5B) as u16 | GetKeyState(0x5C) as u16) & 0x8000) != 0;
-
-    if state.hotkey_recording {
-        if vk == 0x1B {
-            state.hotkey_recording = false;
-            if let Some(ref pages) = state.pages {
-                set_window_text(pages.set_hotkey_record, "按键录制");
-                set_window_text(pages.set_hotkey_status, &state.hotkey_status_text);
-            }
-            return true;
-        }
-        if let Some(combo) = format_hotkey_from_vk(vk, ctrl, alt, shift, win) {
-            state.hotkey_recording = false;
-            if let Some(ref pages) = state.pages {
-                set_window_text(pages.set_hotkey_combo, &combo);
-                set_window_text(pages.set_hotkey_record, "按键录制");
-                let res = check_hotkey_conflict(&combo, state.registered_hotkey_canonical.as_deref());
-                state.hotkey_status_text = res.message().to_string();
-                set_window_text(pages.set_hotkey_status, &state.hotkey_status_text);
-            }
-        }
-        return true;
-    }
 
     if ctrl {
         match vk {
@@ -1720,33 +1693,20 @@ unsafe fn handle_command(hwnd: HWND, state: &mut AppState, wparam: WPARAM, _lpar
             }
         }
         ID_SET_HOTKEY_RECORD => {
-            state.hotkey_recording = !state.hotkey_recording;
-            if let Some(ref pages) = state.pages {
-                if state.hotkey_recording {
-                    set_window_text(pages.set_hotkey_record, "请按键...");
-                    set_window_text(
-                        pages.set_hotkey_status,
-                        "请直接按下想要的组合键（如 Ctrl+Shift+Q，Esc 取消）",
-                    );
-                } else {
-                    set_window_text(pages.set_hotkey_record, "按键录制");
-                    set_window_text(pages.set_hotkey_status, &state.hotkey_status_text);
-                }
-            }
+            let _ = apply_hotkey_from_ui(state, true);
         }
         ID_SET_HOTKEY_CHECK => {
             if let Some(ref pages) = state.pages {
                 let combo = get_window_text(pages.set_hotkey_combo);
                 let res = check_hotkey_conflict(&combo, state.registered_hotkey_canonical.as_deref());
-                state.hotkey_status_text = res.message().to_string();
-                set_window_text(pages.set_hotkey_status, &state.hotkey_status_text);
+                set_window_text(pages.set_hotkey_status, res.message());
             }
         }
-        ID_SET_HOTKEY_COMBO if code == 0x0300 && !state.hotkey_recording => {
+        ID_SET_HOTKEY_COMBO if code == 0x0300 => {
             if let Some(ref pages) = state.pages {
                 let combo = get_window_text(pages.set_hotkey_combo);
                 let hint = match parse_hotkey(&combo) {
-                    Ok(p) => format!("格式有效：{}（点击“检测冲突”或保存生效）", p.canonical),
+                    Ok(p) => format!("尚未生效：{}（点击「确定」核查并应用）", p.canonical),
                     Err(e) => format!("格式提示：{e}"),
                 };
                 set_window_text(pages.set_hotkey_status, &hint);
@@ -1918,12 +1878,97 @@ unsafe fn apply_current_symbol_category(state: &mut AppState) {
     pages.sym_categories[idx].1 = items;
 }
 
+unsafe fn apply_hotkey_from_ui(state: &mut AppState, notify_on_success: bool) -> bool {
+    let Some(ref pages) = state.pages else {
+        return false;
+    };
+    let hwnd_hk_combo = pages.set_hotkey_combo;
+    let hwnd_hk_status = pages.set_hotkey_status;
+    let hk_en = is_checked(pages.set_hotkey_en);
+    let hk_combo = get_window_text(hwnd_hk_combo).trim().to_string();
+
+    if !hk_en {
+        if state.hotkey_registered {
+            let _ = UnregisterHotKey(state.hwnd, HOTKEY_ID);
+            state.hotkey_registered = false;
+            state.registered_hotkey_canonical = None;
+        }
+        state.settings.set_value("hotkey_enabled", json!(false));
+        let _ = state.settings.save();
+        state.hotkey_status_text = "全局热键已停用".into();
+        set_window_text(hwnd_hk_status, &state.hotkey_status_text);
+        if notify_on_success {
+            state.notify_user("快捷键已更新", "全局热键选词收藏已停用", false);
+        }
+        return true;
+    }
+
+    let parsed = match parse_hotkey(&hk_combo) {
+        Ok(p) => p,
+        Err(msg) => {
+            let err_msg = format!("无效快捷键：{msg}");
+            set_window_text(hwnd_hk_status, &err_msg);
+            show_warn(state.hwnd, &format!("全局快捷键设置未生效：\n{err_msg}"));
+            state.notify_user("快捷键更新失败", &err_msg, true);
+            return false;
+        }
+    };
+
+    let prev_combo = state.settings.hotkey_combo();
+    let prev_registered = state.hotkey_registered;
+    if state.hotkey_registered {
+        let _ = UnregisterHotKey(state.hwnd, HOTKEY_ID);
+        state.hotkey_registered = false;
+        state.registered_hotkey_canonical = None;
+    }
+
+    state.settings.set_value("hotkey_enabled", json!(true));
+    state.settings.set_value("hotkey_combo", json!(parsed.canonical));
+    register_app_hotkey(state.hwnd, state);
+
+    if state.hotkey_registered {
+        let canon = state
+            .registered_hotkey_canonical
+            .clone()
+            .unwrap_or(parsed.canonical);
+        state.settings.set_value("hotkey_combo", json!(canon));
+        let _ = state.settings.save();
+        set_window_text(hwnd_hk_combo, &canon);
+        set_window_text(hwnd_hk_status, &state.hotkey_status_text);
+        if notify_on_success {
+            state.notify_user(
+                "快捷键已更新",
+                &format!("全局快捷键 {canon} 已核查并生效"),
+                false,
+            );
+        }
+        true
+    } else {
+        let err_msg = state.hotkey_status_text.clone();
+        if prev_registered {
+            state.settings.set_value("hotkey_combo", json!(prev_combo));
+            register_app_hotkey(state.hwnd, state);
+            let _ = state.settings.save();
+        }
+        let ui_msg = if prev_registered && state.hotkey_registered {
+            format!("{err_msg}（已保留原热键 {prev_combo}）")
+        } else {
+            err_msg.clone()
+        };
+        set_window_text(hwnd_hk_status, &ui_msg);
+        show_warn(
+            state.hwnd,
+            &format!("全局快捷键设置未生效：\n{ui_msg}"),
+        );
+        state.notify_user("快捷键更新失败", &ui_msg, true);
+        false
+    }
+}
+
 unsafe fn save_settings_form(state: &mut AppState) {
     let Some(ref pages) = state.pages else {
         return;
     };
-    let hwnd_hk_combo = pages.set_hotkey_combo;
-    let hwnd_hk_status = pages.set_hotkey_status;
     let rime_dir = get_window_text(pages.set_rime_dir).trim().to_string();
     let deployer = get_window_text(pages.set_deployer).trim().to_string();
     let backup_dir = get_window_text(pages.set_backup_dir).trim().to_string();
@@ -1933,8 +1978,6 @@ unsafe fn save_settings_form(state: &mut AppState) {
         .unwrap_or(2)
         .clamp(1, 50);
     let auto_deploy = is_checked(pages.set_auto_deploy);
-    let hk_en = is_checked(pages.set_hotkey_en);
-    let hk_combo = get_window_text(pages.set_hotkey_combo).trim().to_string();
     let autostart = is_checked(pages.set_autostart);
     let tidx = SendMessageW(pages.set_theme, 0x0147, WPARAM(0), LPARAM(0)).0;
     let theme = match tidx {
@@ -1950,43 +1993,10 @@ unsafe fn save_settings_form(state: &mut AppState) {
     let _ = state.settings.set_backup_dir(&backup_dir);
     state.settings.set_value("backup_count", json!(keep));
     state.settings.set_value("auto_deploy", json!(auto_deploy));
-    state.settings.set_value("hotkey_enabled", json!(hk_en));
-
-    let prev_combo = state.settings.hotkey_combo();
-    let prev_registered = state.hotkey_registered;
-    if state.hotkey_registered {
-        let _ = UnregisterHotKey(state.hwnd, HOTKEY_ID);
-        state.hotkey_registered = false;
-        state.registered_hotkey_canonical = None;
-    }
-
-    if hk_en {
-        state.settings.set_value("hotkey_combo", json!(hk_combo));
-        register_app_hotkey(state.hwnd, state);
-        if !state.hotkey_registered {
-            let err_msg = state.hotkey_status_text.clone();
-            // Rollback to previous working hotkey if any
-            if prev_registered {
-                state.settings.set_value("hotkey_combo", json!(prev_combo));
-                register_app_hotkey(state.hwnd, state);
-            }
-            set_window_text(hwnd_hk_status, &err_msg);
-            show_warn(
-                state.hwnd,
-                &format!("全局快捷键设置未生效：\n{err_msg}\n\n其余设置已保存。"),
-            );
-        } else if let Some(ref canon) = state.registered_hotkey_canonical {
-            state.settings.set_value("hotkey_combo", json!(canon));
-            set_window_text(hwnd_hk_combo, canon);
-            set_window_text(hwnd_hk_status, &state.hotkey_status_text);
-        }
-    } else {
-        state.hotkey_status_text = "全局热键已停用".into();
-        set_window_text(hwnd_hk_status, &state.hotkey_status_text);
-    }
-
     let _ = state.settings.set_theme(theme);
     let _ = set_autostart_enabled(autostart);
+
+    let hk_ok = apply_hotkey_from_ui(state, false);
 
     state.reattach_rime_dir();
     state.refresh_group_filter_combo();
@@ -1994,6 +2004,9 @@ unsafe fn save_settings_form(state: &mut AppState) {
     apply_theme_to_window(state, theme);
     state.scheme_reason = "已保存全部设置".into();
     state.refresh_status();
+    if hk_ok {
+        state.notify_user("设置已保存", "全部设置已保存并生效。", false);
+    }
 }
 
 unsafe fn apply_theme_to_all_controls(state: &AppState) {

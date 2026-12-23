@@ -1,6 +1,6 @@
 [package]
 name = "rime-config-native"
-version = "2.1.0"
+version = "2.1.1"
 edition = "2021"
 description = "Ultra-lightweight native Windows tool for Rime dictionaries and settings"
 
