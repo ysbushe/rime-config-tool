@@ -116,6 +116,14 @@ fn parse_main_vk(lower: &str, original: &str) -> Result<(u32, String), String> {
         }
     }
 
+    if let Some(num_str) = lower.strip_prefix("numpad") {
+        if let Ok(n) = num_str.parse::<u32>() {
+            if n <= 9 {
+                return Ok((0x60 + n, format!("Numpad{n}")));
+            }
+        }
+    }
+
     match lower {
         "space" => Ok((0x20, "Space".into())),
         "ins" | "insert" => Ok((0x2D, "Insert".into())),
@@ -160,6 +168,7 @@ pub fn format_hotkey_from_vk(
 
     let key_name: String = match vk {
         0x41..=0x5A | 0x30..=0x39 => (vk as u8 as char).to_string(),
+        0x60..=0x69 => format!("Numpad{}", vk - 0x60),
         0x70..=0x7B => format!("F{}", vk - 0x6F),
         0x20 => "Space".into(),
         0x2D => "Insert".into(),
@@ -302,5 +311,28 @@ mod tests {
             format_hotkey_from_vk(0x77, false, false, false, false).as_deref(),
             Some("F8")
         );
+        assert_eq!(
+            format_hotkey_from_vk(0x61, true, false, false, false).as_deref(),
+            Some("Ctrl+Numpad1")
+        );
+    }
+
+    #[test]
+    fn hotkey_format_and_parse_roundtrip_consistently() {
+        let cases = [
+            (b'Q' as u32, true, true, false, false),
+            (b'9' as u32, true, false, true, false),
+            (0x70, false, false, false, false),
+            (0x7B, true, false, false, false),
+            (0x65, false, true, false, false),
+            (0xBF, true, true, false, false),
+            (0x20, true, true, false, false),
+        ];
+        for (vk, c, a, s, w) in cases {
+            let formatted = format_hotkey_from_vk(vk, c, a, s, w).unwrap();
+            let parsed = parse_hotkey(&formatted).unwrap();
+            assert_eq!(parsed.canonical, formatted);
+            assert_eq!(parsed.vk, vk);
+        }
     }
 }

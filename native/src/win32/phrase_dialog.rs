@@ -1,8 +1,11 @@
 use std::sync::Once;
 
 use windows::core::{PCWSTR, PWSTR};
-use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
-use windows::Win32::Graphics::Gdi::{FillRect, HBRUSH, HDC};
+use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Graphics::Gdi::{
+    FillRect, GetMonitorInfoW, MonitorFromPoint, HBRUSH, HDC, MONITORINFO,
+    MONITOR_DEFAULTTONEAREST,
+};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Controls::{
     DRAWITEMSTRUCT, HIMAGELIST, LVCFMT_LEFT, LVCF_FMT, LVCF_TEXT, LVCF_WIDTH, LVCOLUMNW,
@@ -14,14 +17,14 @@ use windows::Win32::UI::Controls::{
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetMessageW,
-    GetWindowLongPtrW, GetWindowRect, LoadCursorW, MessageBoxW, RegisterClassExW, SendMessageW,
-    SetForegroundWindow, SetWindowLongPtrW, ShowWindow, TranslateMessage, CREATESTRUCTW,
-    GWLP_USERDATA, HMENU, IDC_ARROW, MB_ICONWARNING, MB_OK, MSG, SW_HIDE, SW_SHOW, WM_CLOSE,
-    WM_COMMAND, WM_CREATE, WM_CTLCOLORBTN, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC, WM_DESTROY,
-    WM_DRAWITEM, WM_ERASEBKGND, WNDCLASSEXW, WS_BORDER, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN,
-    WS_EX_CLIENTEDGE, WS_EX_DLGMODALFRAME, WS_EX_TOPMOST, WS_POPUP, WS_SYSMENU, WS_TABSTOP,
-    WS_VISIBLE, WS_VSCROLL,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetCursorPos,
+    GetMessageW, GetWindowLongPtrW, GetWindowRect, IsWindowVisible, LoadCursorW, MessageBoxW,
+    RegisterClassExW, SendMessageW, SetForegroundWindow, SetWindowLongPtrW, ShowWindow,
+    SystemParametersInfoW, TranslateMessage, CREATESTRUCTW, GWLP_USERDATA, HMENU, IDC_ARROW,
+    MB_ICONWARNING, MB_OK, MSG, SPI_GETWORKAREA, SW_HIDE, SW_SHOW, WM_CLOSE, WM_COMMAND, WM_CREATE,
+    WM_CTLCOLORBTN, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC, WM_DESTROY, WM_DRAWITEM, WM_ERASEBKGND,
+    WNDCLASSEXW, WS_BORDER, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN, WS_EX_CLIENTEDGE,
+    WS_EX_DLGMODALFRAME, WS_EX_TOPMOST, WS_POPUP, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
 };
 
 use crate::core::dict_index::DictIndex;
@@ -32,7 +35,7 @@ use crate::core::phrase_repo::{
 use super::theme::ThemeResources;
 use super::{
     apply_ctl_colors, create_row_height_imagelist, destroy_imagelist, draw_primary_button,
-    get_window_text, set_edit_placeholder, set_ux_theme, set_window_text, to_wide,
+    get_window_text, load_app_icon, set_edit_placeholder, set_ux_theme, set_window_text, to_wide,
 };
 
 const ID_ED_TEXT: usize = 301;
@@ -123,6 +126,8 @@ pub fn show_phrase_dialog(parent: HWND, input: PhraseDialogInput<'_>) -> Option<
             lpfnWndProc: Some(dlg_proc),
             hInstance: HINSTANCE(hinst.0),
             hCursor: unsafe { LoadCursorW(None, IDC_ARROW).unwrap_or_default() },
+            hIcon: load_app_icon(32),
+            hIconSm: load_app_icon(16),
             hbrBackground: HBRUSH::default(),
             lpszClassName: PCWSTR(cls_w.as_ptr()),
             ..Default::default()
@@ -132,7 +137,12 @@ pub fn show_phrase_dialog(parent: HWND, input: PhraseDialogInput<'_>) -> Option<
         }
     });
 
-    let dpi = unsafe { GetDpiForWindow(parent).max(96) };
+    let standalone = parent.is_invalid() || unsafe { !IsWindowVisible(parent).as_bool() };
+    let dpi = if standalone {
+        96u32
+    } else {
+        unsafe { GetDpiForWindow(parent).max(96) }
+    };
     let scale = |v: i32| (v * dpi as i32 + 48) / 96;
     let theme = ThemeResources::new(&input.theme_name, dpi);
     let title_str = match input.mode {
@@ -141,14 +151,47 @@ pub fn show_phrase_dialog(parent: HWND, input: PhraseDialogInput<'_>) -> Option<
     };
     let title_w = to_wide(title_str);
 
-    let mut prc = RECT::default();
-    unsafe {
-        let _ = GetWindowRect(parent, &mut prc);
-    }
     let w = scale(700);
     let h = scale(670);
-    let x = prc.left + ((prc.right - prc.left) - w) / 2;
-    let y = prc.top + ((prc.bottom - prc.top) - h) / 2;
+    let (x, y) = if standalone {
+        let mut work = RECT::default();
+        let mut pt = POINT::default();
+        let mut got_mon = false;
+        unsafe {
+            if GetCursorPos(&mut pt).is_ok() {
+                let hmon = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+                let mut mi = MONITORINFO {
+                    cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+                    ..Default::default()
+                };
+                if GetMonitorInfoW(hmon, &mut mi).as_bool() {
+                    work = mi.rcWork;
+                    got_mon = true;
+                }
+            }
+            if !got_mon {
+                let _ = SystemParametersInfoW(
+                    SPI_GETWORKAREA,
+                    0,
+                    Some((&mut work as *mut RECT).cast()),
+                    Default::default(),
+                );
+            }
+        }
+        (
+            work.left + ((work.right - work.left) - w) / 2,
+            work.top + ((work.bottom - work.top) - h) / 2,
+        )
+    } else {
+        let mut prc = RECT::default();
+        unsafe {
+            let _ = GetWindowRect(parent, &mut prc);
+        }
+        (
+            prc.left + ((prc.right - prc.left) - w) / 2,
+            prc.top + ((prc.bottom - prc.top) - h) / 2,
+        )
+    };
 
     let code_edited = !input.initial_code.is_empty();
     let mut initial_other = Vec::new();
@@ -189,9 +232,15 @@ pub fn show_phrase_dialog(parent: HWND, input: PhraseDialogInput<'_>) -> Option<
     });
 
     let state_ptr: *mut DialogState<'_> = &mut *state;
+    let ex_style = if standalone {
+        WS_EX_DLGMODALFRAME | WS_EX_TOPMOST
+    } else {
+        WS_EX_DLGMODALFRAME
+    };
+    let owner = if standalone { HWND::default() } else { parent };
     let hwnd = unsafe {
         CreateWindowExW(
-            WS_EX_DLGMODALFRAME,
+            ex_style,
             PCWSTR(cls_w.as_ptr()),
             PCWSTR(title_w.as_ptr()),
             WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN,
@@ -199,7 +248,7 @@ pub fn show_phrase_dialog(parent: HWND, input: PhraseDialogInput<'_>) -> Option<
             y,
             w,
             h,
-            parent,
+            owner,
             HMENU::default(),
             HINSTANCE(hinst.0),
             Some(state_ptr.cast()),
@@ -212,8 +261,11 @@ pub fn show_phrase_dialog(parent: HWND, input: PhraseDialogInput<'_>) -> Option<
     }
 
     unsafe {
-        let _ = EnableWindow(parent, false);
+        if !standalone {
+            let _ = EnableWindow(parent, false);
+        }
         let _ = ShowWindow(hwnd, SW_SHOW);
+        let _ = SetForegroundWindow(hwnd);
         let _ = SetFocus(state.ed_text);
 
         let mut msg = MSG::default();
@@ -240,8 +292,10 @@ pub fn show_phrase_dialog(parent: HWND, input: PhraseDialogInput<'_>) -> Option<
             DispatchMessageW(&msg);
         }
 
-        let _ = EnableWindow(parent, true);
-        let _ = SetForegroundWindow(parent);
+        if !standalone {
+            let _ = EnableWindow(parent, true);
+            let _ = SetForegroundWindow(parent);
+        }
     }
 
     state.accepted

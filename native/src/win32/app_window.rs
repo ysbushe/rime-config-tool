@@ -71,7 +71,7 @@ use crate::core::update::{
 use super::clipboard::capture_selected_text;
 use super::command_palette::{show_command_palette, PaletteAction};
 use super::diagnostics_dialog::show_diagnostics_dialog;
-use super::hotkey::{check_hotkey_conflict, parse_hotkey};
+use super::hotkey::{check_hotkey_conflict, format_hotkey_from_vk, parse_hotkey};
 use super::pages::*;
 use super::phrase_dialog::{show_phrase_dialog, PhraseDialogInput, PhraseDialogMode};
 use super::single_instance::{SingleInstance, WM_APP_WAKE_WINDOW};
@@ -164,7 +164,7 @@ struct AppState {
     dirty: bool,
     pending_deploy: bool,
     active_group: String,
-    sort_col: usize,
+    sort_col: Option<usize>,
     sort_asc: bool,
     filtered_indices: Vec<usize>,
     theme: ThemeResources,
@@ -203,6 +203,8 @@ struct AppState {
     pages: Option<PagesHost>,
     tray_added: bool,
     hotkey_registered: bool,
+    hotkey_paused_for_edit: bool,
+    capture_dialog_open: bool,
     registered_hotkey_canonical: Option<String>,
     hotkey_status_text: String,
     list_cell_buf: Vec<u16>,
@@ -230,7 +232,7 @@ impl AppState {
             dirty: false,
             pending_deploy: false,
             active_group: "全部".into(),
-            sort_col: 2,
+            sort_col: None,
             sort_asc: false,
             filtered_indices: Vec::new(),
             theme: ThemeResources::new("light", 96),
@@ -269,6 +271,8 @@ impl AppState {
             pages: None,
             tray_added: false,
             hotkey_registered: false,
+            hotkey_paused_for_edit: false,
+            capture_dialog_open: false,
             registered_hotkey_canonical: None,
             hotkey_status_text: "热键状态：未检测".into(),
             list_cell_buf: Vec::with_capacity(128),
@@ -362,15 +366,19 @@ impl AppState {
         let sort_asc = self.sort_asc;
         let groups = &self.groups;
         self.filtered_indices.sort_by(|&a, &b| {
+            let Some(col) = sort_col else {
+                return b.cmp(&a);
+            };
             let pa = &phrases[a];
             let pb = &phrases[b];
-            let ord = match sort_col {
+            let ord = match col {
                 0 => pa.text.cmp(&pb.text),
                 1 => pa.code.cmp(&pb.code),
                 2 => pa.weight.cmp(&pb.weight),
                 _ => groups.group_of(&pa.key()).cmp(groups.group_of(&pb.key())),
             };
-            if sort_asc { ord } else { ord.reverse() }
+            let primary = if sort_asc { ord } else { ord.reverse() };
+            primary.then_with(|| b.cmp(&a))
         });
 
         if !self.hwnd_list.is_invalid() {
@@ -848,6 +856,22 @@ pub fn run_app(
     let mut msg = MSG::default();
     unsafe {
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+            let hk_focused = state.active_tab == 5
+                && state
+                    .pages
+                    .as_ref()
+                    .is_some_and(|p| GetFocus() == p.set_hotkey_combo);
+            if hk_focused {
+                if msg.message == 0x0102 || msg.message == 0x0106 {
+                    // Swallow WM_CHAR / WM_SYSCHAR so raw characters don't pollute combo text
+                    continue;
+                }
+                if (msg.message == 0x0100 || msg.message == 0x0104)
+                    && handle_hotkey_box_keydown(&mut state, msg.wParam.0 as u32)
+                {
+                    continue;
+                }
+            }
             if (msg.message == 0x0100 || msg.message == 0x0104)
                 && handle_keydown(&mut state, msg.wParam.0 as u32)
             {
@@ -860,6 +884,56 @@ pub fn run_app(
     0
 }
 
+unsafe fn handle_hotkey_box_keydown(state: &mut AppState, vk: u32) -> bool {
+    let ctrl = (GetKeyState(0x11) as u16 & 0x8000) != 0;
+    let alt = (GetKeyState(0x12) as u16 & 0x8000) != 0;
+    let shift = (GetKeyState(0x10) as u16 & 0x8000) != 0;
+    let win = ((GetKeyState(0x5B) as u16 | GetKeyState(0x5C) as u16) & 0x8000) != 0;
+    let has_mod = ctrl || alt || shift || win;
+
+    let Some(ref pages) = state.pages else {
+        return false;
+    };
+    let ed = pages.set_hotkey_combo;
+    let lbl = pages.set_hotkey_status;
+
+    if vk == 0x09 && !has_mod {
+        return false; // Tab moves focus normally
+    }
+    if vk == 0x0D && !has_mod {
+        let _ = apply_hotkey_from_ui(state, true);
+        return true;
+    }
+    if vk == 0x1B && !has_mod {
+        let saved = state.settings.hotkey_combo();
+        set_window_text(ed, &saved);
+        set_window_text(lbl, &state.hotkey_status_text);
+        return true;
+    }
+    if (vk == 0x08 || vk == 0x2E) && !has_mod {
+        set_window_text(ed, "");
+        set_window_text(lbl, "已清空，请按下新组合键或点击「确定」");
+        return true;
+    }
+    if matches!(
+        vk,
+        0x10 | 0x11 | 0x12 | 0xA0 | 0xA1 | 0xA2 | 0xA3 | 0xA4 | 0xA5 | 0x5B | 0x5C
+    ) {
+        set_window_text(lbl, "正在按下修饰键，请继续按下主键...");
+        return true;
+    }
+    if let Some(combo) = format_hotkey_from_vk(vk, ctrl, alt, shift, win) {
+        set_window_text(ed, &combo);
+        set_window_text(
+            lbl,
+            &format!("待确认：{combo}（点击「确定」或按 Enter 核查并生效）"),
+        );
+    } else {
+        set_window_text(lbl, "非 F1-F12 键须配合 Ctrl/Alt/Shift/Win 使用");
+    }
+    true
+}
+
 unsafe fn handle_keydown(state: &mut AppState, vk: u32) -> bool {
     let ctrl = (GetKeyState(0x11) as u16 & 0x8000) != 0;
 
@@ -870,7 +944,7 @@ unsafe fn handle_keydown(state: &mut AppState, vk: u32) -> bool {
                 return true;
             }
             0x4E => {
-                open_add_phrase(state, String::new(), String::new());
+                open_add_phrase(state, String::new(), String::new(), state.hwnd);
                 return true;
             }
             0x53 if state.active_tab == 0 => {
@@ -1280,11 +1354,9 @@ unsafe extern "system" fn wnd_proc(
             LRESULT(0)
         }
         WM_HOTKEY => {
-            if wparam.0 == HOTKEY_ID as usize {
+            if wparam.0 == HOTKEY_ID as usize && !state.capture_dialog_open {
                 let captured = capture_selected_text();
-                restore_and_focus(hwnd);
-                switch_to_tab(state, 0);
-                open_add_phrase(state, captured, String::new());
+                open_add_phrase(state, captured, String::new(), HWND::default());
             }
             LRESULT(0)
         }
@@ -1340,11 +1412,20 @@ unsafe extern "system" fn wnd_proc(
                     LVN_COLUMNCLICK => {
                         let lv = &*(lparam.0 as *const NMLISTVIEW);
                         let col = lv.iSubItem.max(0) as usize;
-                        if state.sort_col == col {
-                            state.sort_asc = !state.sort_asc;
-                        } else {
-                            state.sort_col = col;
-                            state.sort_asc = col != 2;
+                        match state.sort_col {
+                            Some(cur) if cur == col => {
+                                let default_asc = col != 2;
+                                if state.sort_asc == default_asc {
+                                    state.sort_asc = !state.sort_asc;
+                                } else {
+                                    state.sort_col = None;
+                                    state.sort_asc = false;
+                                }
+                            }
+                            _ => {
+                                state.sort_col = Some(col);
+                                state.sort_asc = col != 2;
+                            }
                         }
                         state.apply_filter_and_sort();
                         return LRESULT(0);
@@ -1492,7 +1573,7 @@ unsafe fn handle_command(hwnd: HWND, state: &mut AppState, wparam: WPARAM, _lpar
             let sel = SendMessageW(state.hwnd_nav, 0x0188, WPARAM(0), LPARAM(0)).0 as usize;
             switch_to_tab(state, sel);
         }
-        ID_BTN_ADD | ID_CTX_ADD => open_add_phrase(state, String::new(), String::new()),
+        ID_BTN_ADD | ID_CTX_ADD => open_add_phrase(state, String::new(), String::new(), state.hwnd),
         ID_BTN_EDIT | ID_CTX_EDIT => open_edit_selected(state),
         ID_CTX_PIN_TOP => pin_selected_to_top(state),
         ID_BTN_DELETE | ID_CTX_DELETE => trigger_delete_selected(state),
@@ -1702,11 +1783,35 @@ unsafe fn handle_command(hwnd: HWND, state: &mut AppState, wparam: WPARAM, _lpar
                 set_window_text(pages.set_hotkey_status, res.message());
             }
         }
+        ID_SET_HOTKEY_COMBO if code == 0x0100 => {
+            if state.hotkey_registered {
+                let _ = UnregisterHotKey(state.hwnd, HOTKEY_ID);
+                state.hotkey_registered = false;
+                state.hotkey_paused_for_edit = true;
+            }
+            if let Some(ref pages) = state.pages {
+                set_window_text(
+                    pages.set_hotkey_status,
+                    "请直接按下新的快捷键组合（如 Ctrl+Alt+Q、F3；Esc 恢复，Backspace 清空）",
+                );
+            }
+        }
+        ID_SET_HOTKEY_COMBO if code == 0x0200 => {
+            if state.hotkey_paused_for_edit {
+                state.hotkey_paused_for_edit = false;
+                if state.settings.hotkey_enabled() {
+                    register_app_hotkey(state.hwnd, state);
+                }
+            }
+            if let Some(ref pages) = state.pages {
+                set_window_text(pages.set_hotkey_status, &state.hotkey_status_text);
+            }
+        }
         ID_SET_HOTKEY_COMBO if code == 0x0300 => {
             if let Some(ref pages) = state.pages {
                 let combo = get_window_text(pages.set_hotkey_combo);
                 let hint = match parse_hotkey(&combo) {
-                    Ok(p) => format!("尚未生效：{}（点击「确定」核查并应用）", p.canonical),
+                    Ok(p) => format!("待确认：{}（点击「确定」或按 Enter 核查并生效）", p.canonical),
                     Err(e) => format!("格式提示：{e}"),
                 };
                 set_window_text(pages.set_hotkey_status, &hint);
@@ -1739,7 +1844,7 @@ unsafe fn add_selected_dict_entry(state: &mut AppState) {
         return;
     }
     let item = pages.dict_results[idx as usize].clone();
-    open_add_phrase(state, item.text, item.code.replace(' ', ""));
+    open_add_phrase(state, item.text, item.code.replace(' ', ""), state.hwnd);
 }
 
 unsafe fn trigger_import_phrases(state: &mut AppState) {
@@ -1879,6 +1984,7 @@ unsafe fn apply_current_symbol_category(state: &mut AppState) {
 }
 
 unsafe fn apply_hotkey_from_ui(state: &mut AppState, notify_on_success: bool) -> bool {
+    state.hotkey_paused_for_edit = false;
     let Some(ref pages) = state.pages else {
         return false;
     };
@@ -2186,7 +2292,11 @@ unsafe fn apply_phrase_dialog_output(
     }
 }
 
-unsafe fn open_add_phrase(state: &mut AppState, text: String, code: String) {
+unsafe fn open_add_phrase(state: &mut AppState, text: String, code: String, owner: HWND) {
+    if state.capture_dialog_open {
+        return;
+    }
+    state.capture_dialog_open = true;
     let input = PhraseDialogInput {
         mode: PhraseDialogMode::Add,
         initial_text: text,
@@ -2202,7 +2312,9 @@ unsafe fn open_add_phrase(state: &mut AppState, text: String, code: String) {
         dict_index: state.dict_index.as_ref(),
         theme_name: state.settings.theme(),
     };
-    if let Some(out) = show_phrase_dialog(state.hwnd, input) {
+    let result = show_phrase_dialog(owner, input);
+    state.capture_dialog_open = false;
+    if let Some(out) = result {
         apply_phrase_dialog_output(state, None, out);
     }
 }
@@ -2451,7 +2563,7 @@ unsafe fn open_command_palette(state: &mut AppState) {
         PaletteAction::SwitchTab(tab) => switch_to_tab(state, tab),
         PaletteAction::NewPhrase(text, code) => {
             switch_to_tab(state, 0);
-            open_add_phrase(state, text, code);
+            open_add_phrase(state, text, code, state.hwnd);
         }
         PaletteAction::EditPhraseByKey(key) => {
             switch_to_tab(state, 0);
